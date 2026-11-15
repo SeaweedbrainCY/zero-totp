@@ -4,13 +4,11 @@ import { faHardDrive } from '@fortawesome/free-regular-svg-icons';
 import { UserService } from '../../../shared/Services/User/user.service';
 import { HttpClient } from '@angular/common/http';
 
-import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Crypto } from '../../../shared/Crypto/crypto';
+import { ActivatedRoute, Router } from '@angular/router';
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { ToastService } from '../../../shared/Services/Toast/toast.service';
 import { GlobalConfigurationService } from '../services/GlobalConfiguration/global-configuration.service';
 import { ApiService } from 'src/shared/Services/API/api.service';
-import { environment } from 'src/environments/environment';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -22,7 +20,6 @@ import { FormsModule } from '@angular/forms';
     imports: [
         FaIconComponent,
         NgClass,
-        RouterLink,
         FormsModule,
         TranslatePipe,
     ],

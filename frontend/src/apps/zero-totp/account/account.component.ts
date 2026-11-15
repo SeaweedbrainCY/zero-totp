@@ -373,7 +373,7 @@ export class AccountComponent implements OnInit {
     }
     this.buttonLoading.passphrase.set(true)
     this.stepsDone.set([""]);
-    this.userService.getUserPreHashedPassphrase(this.password, this.userService.email()!g).then(hashed => {
+    this.userService.getUserPreHashedPassphrase(this.password, this.userService.email()!).then(hashed => {
       this.verifyPassword(hashed).then(_ => {
         this.hashedOldPassword = hashed;
         this.stepsDone.update(steps => [...steps, "verifyOldPassword"])

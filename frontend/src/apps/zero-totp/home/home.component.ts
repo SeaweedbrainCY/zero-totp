@@ -3,7 +3,7 @@ import {Crypto} from '../../../shared/Crypto/crypto';
 import { faLock, faEyeSlash, faFingerprint, faUserLock, faHouse, faMobileScreenButton, faCode, faKitMedical, faAngleDown, faPen, faCopy } from '@fortawesome/free-solid-svg-icons';
 import { faGithub } from '@fortawesome/free-brands-svg-icons';
 import { ToastService } from '../../../shared/Services/Toast/toast.service';
-import { TranslateDirective, TranslatePipe } from '@ngx-translate/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { RouterLink } from '@angular/router';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { CdkCopyToClipboard } from '@angular/cdk/clipboard';
@@ -14,7 +14,6 @@ import { CdkCopyToClipboard } from '@angular/cdk/clipboard';
     styleUrls: ['./home.component.css'],
     changeDetection: ChangeDetectionStrategy.OnPush,
     imports: [
-        TranslateDirective,
         RouterLink,
         FaIconComponent,
         CdkCopyToClipboard,
