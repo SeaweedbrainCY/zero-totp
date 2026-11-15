@@ -10,7 +10,7 @@ import { Crypto } from '../../../shared/Crypto/crypto';
 import { Buffer } from 'buffer';
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { ToastService } from '../../../shared/Services/Toast/toast.service';
-import { ApiService } from '../services/API/api.service';
+import { ApiService } from 'src/shared/Services/API/api.service';
 import { VaultService } from '../../../shared/Services/VaultService/vault.service';
 import { TrailingSlashPathLocationStrategy, NgClass } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -264,7 +264,7 @@ export class AccountComponent implements OnInit {
   deleteAccount() {
     this.buttonLoading.deletion.set(true)
     this.deletionErrorMessage.set("");
-    this.userService.getUserPreHashedPassphrase(this.password).then(hashed => {
+    this.userService.getUserPreHashedPassphrase(this.password, this.userService.email()!).then(hashed => {
       this.verifyPassword(hashed).then(_ => {
         this.hashedOldPassword = hashed;
         this.sendDeleteAccountRequest().then(_ => {
