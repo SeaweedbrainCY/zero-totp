@@ -4,7 +4,6 @@ import { Renderer2, Inject } from '@angular/core';
 import { AuthServiceService } from './services/AuthService/auth-service.service';
 import { UserService } from '../../shared/Services/User/user.service';
 import { Router, ActivatedRoute, RouterOutlet } from '@angular/router';
-import { ProtectedKeychainStorageService } from './services/Capacitor/ProtectedKeychainStorage/protected-keychain-storage.service';
 import { faSignal, faBriefcaseMedical } from '@fortawesome/free-solid-svg-icons';
 import { Keyboard } from '@capacitor/keyboard';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -34,7 +33,7 @@ export class AppComponent implements OnInit {
     private userService: UserService,
     private router: Router,
     private route: ActivatedRoute,
-    private protectedKeychainStorageService: ProtectedKeychainStorageService
+    // mobile-specific  private protectedKeychainStorageService: ProtectedKeychainStorageService
   ) {
     const theme = localStorage.getItem('theme');
     if (theme == 'dark') {
@@ -52,11 +51,11 @@ export class AppComponent implements OnInit {
       try {
         console.log("Refreshing user_id")
         await this.userService.refresh_user_id()
-        if (environment.isMobileApp) {
+        /* mobile-specific if (environment.isMobileApp) {
           // Try to load the zke_key from keychain
           const zke_key = await this.protectedKeychainStorageService.getZKEKey()
           this.userService.zke_key.set(zke_key)
-        }
+          }*/
         return true
       } catch (error) {
         console.log(error)
