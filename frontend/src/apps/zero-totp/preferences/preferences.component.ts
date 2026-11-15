@@ -9,10 +9,8 @@ import { Crypto } from '../../../shared/Crypto/crypto';
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { ToastService } from '../../../shared/Services/Toast/toast.service';
 import { GlobalConfigurationService } from '../services/GlobalConfiguration/global-configuration.service';
-import { ApiService } from '../services/API/api.service';
+import { ApiService } from 'src/shared/Services/API/api.service';
 import { environment } from 'src/environments/environment';
-import { CapacitorPersistentStorageService } from '../services/Capacitor/persistentStorage/capacitor-persistent-storage.service';
-import { ProtectedKeychainStorageService } from '../services/Capacitor/ProtectedKeychainStorage/protected-keychain-storage.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { NgClass } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -89,8 +87,8 @@ export class PreferencesComponent implements OnInit {
     private toast: ToastService,
     private globalConfigurationService: GlobalConfigurationService,
     private apiService: ApiService,
-    private capacitorPreferencesStorage: CapacitorPersistentStorageService,
-    private protectedKeychainStorageService: ProtectedKeychainStorageService
+    // mobile-specific private capacitorPreferencesStorage: CapacitorPersistentStorageService,
+    // mobile-specific private protectedKeychainStorageService: ProtectedKeychainStorageService
   ) {
   }
 
@@ -104,10 +102,11 @@ export class PreferencesComponent implements OnInit {
     this.get_backup_configuration()
     this.check_if_google_drive_is_enabled_on_this_tenant()
     this.duration_unit.set("hour");
-    if (environment.isMobileApp) {
+    /*  mobile-specific if (environment.isMobileApp) {
       this.isBuiltForMobile.set(true)
       this.getMobileAppPreference()
     }
+    */
     if (this.userService.zke_key() == null) {
       this.isVaultLocked.set(true)
     }
@@ -164,6 +163,7 @@ export class PreferencesComponent implements OnInit {
     });
   }
 
+  /* mobile-specific
   async getMobileAppPreference() {
     const isEnabled: boolean = await this.capacitorPreferencesStorage.isBiometricsProtectionEnabled(this.userService.id()!) ?? false
     this.is_biometric_protection_enabled.set(isEnabled)
@@ -183,6 +183,7 @@ export class PreferencesComponent implements OnInit {
     this.is_biometric_protection_enabled.set(false)
     this.protectedKeychainStorageService.deleteZKEKey()
   }
+   */
 
 
   check_if_google_drive_is_enabled_on_this_tenant() {

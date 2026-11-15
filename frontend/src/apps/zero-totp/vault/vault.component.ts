@@ -13,10 +13,8 @@ import { ToastService } from '../../../shared/Services/Toast/toast.service';
 import { TOTP } from "totp-generator"
 import { VaultService, DecryptedVaultResult } from '../../../shared/Services/VaultService/vault.service';
 import { GlobalConfigurationService } from '../services/GlobalConfiguration/global-configuration.service';
-import { ApiService } from '../services/API/api.service';
+import { ApiService } from 'src/shared/Services/API/api.service';
 import { environment } from 'src/environments/environment';
-import { ProtectedKeychainStorageService } from '../services/Capacitor/ProtectedKeychainStorage/protected-keychain-storage.service';
-import { CapacitorPersistentStorageService } from '../services/Capacitor/persistentStorage/capacitor-persistent-storage.service';
 import { FormsModule } from '@angular/forms';
 import { VaultViewComponent } from 'src/shared/Views/vault-view/vault-view.component';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
@@ -100,8 +98,8 @@ export class VaultComponent implements OnInit {
     private vaultService: VaultService,
     public globalConfigurationService: GlobalConfigurationService,
     private apiService: ApiService,
-    private protectedKeychainStorageService: ProtectedKeychainStorageService,
-    private capacitorPreferencesStorage: CapacitorPersistentStorageService
+    // mobile-specific private protectedKeychainStorageService: ProtectedKeychainStorageService,
+    // mobile-specific private capacitorPreferencesStorage: CapacitorPersistentStorageService
   ) {
     this.current_domain.set(window.location.host);
     router.events.subscribe((url: any) => {
@@ -114,7 +112,7 @@ export class VaultComponent implements OnInit {
 
   ngOnInit() {
     if (this.userService.zke_key() == null) {
-      if (environment.isMobileApp) {
+      /*  mobile-specific if (environment.isMobileApp) {
         this.capacitorPreferencesStorage.isBiometricsProtectionEnabled(this.userService.id()!).then((preference) => {
           if (preference == true) {
             this.isBiometricProtectionEnabled.set(true)
@@ -122,6 +120,7 @@ export class VaultComponent implements OnInit {
         })
 
       }
+      */
       // User refreshed the page
       this.userService.refresh_user_id().then(() => {
         this.isVaultEncrypted.set(true);
@@ -142,8 +141,8 @@ export class VaultComponent implements OnInit {
     }
   }
 
-
-
+/*
+  // mobile-specific
   mobileLoadZKEKeyFromKeychain() {
     this.protectedKeychainStorageService.getZKEKey().then((zke_key) => {
       this.userService.zke_key.set(zke_key)
@@ -153,6 +152,7 @@ export class VaultComponent implements OnInit {
         console.log(error)
       })
   }
+  */
 
 
 

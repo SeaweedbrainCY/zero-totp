@@ -29,6 +29,7 @@
             <div style="border-bottom: 1px solid silver"></div>
             <p class="has-text-grey pb-3">{{ 'preference.account.security.subtitle' | translate }}
             </p>
+            <!-- mobile-specific
             @if(isBuiltForMobile()){
             <div class="box vault-locked-wrapper" [ngClass]="{'is-locked': isVaultLocked()}">
               <strong class="mr-1 label is-size-4	"> <fa-icon [icon]="faFingerprint" class="mr-2"></fa-icon>
@@ -66,7 +67,7 @@
               </div>
               }
             </div>
-            }
+            } -->
             <div class="box">
               <strong class="mr-1 label is-size-4	"> <fa-icon [icon]="faClock" class="mr-2"></fa-icon>
                 {{ 'preference.account.security.autolock.title' | translate }}
