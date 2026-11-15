@@ -2,7 +2,7 @@ import { Component, OnInit, signal, WritableSignal } from '@angular/core';
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { faCircleNotch, faArrowUpRightFromSquare, faCircleXmark } from '@fortawesome/free-solid-svg-icons';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
-import { ApiService } from '../services/API/api.service';
+import { ApiService } from 'src/shared/Services/API/api.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { MarkdownComponent } from 'ngx-markdown';
 

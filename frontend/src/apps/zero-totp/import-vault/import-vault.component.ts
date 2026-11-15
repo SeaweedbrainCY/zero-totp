@@ -14,7 +14,7 @@ import { UserService } from '../../../shared/Services/User/user.service';
 import { TOTPEntry, TOTPEntryToJSON } from '../../../shared/models/totp-entry';
 import { Crypto } from '../../../shared/Crypto/crypto';
 import { HttpClient, HttpResponse } from '@angular/common/http';
-import { ApiService } from '../services/API/api.service';
+import { ApiService } from 'src/shared/Services/API/api.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { FormsModule } from '@angular/forms';
 

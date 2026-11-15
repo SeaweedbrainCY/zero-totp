@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { ApiService } from '../API/api.service';
+import { ApiService } from 'src/shared/Services/API/api.service';
 
 @Injectable({
   providedIn: 'root'

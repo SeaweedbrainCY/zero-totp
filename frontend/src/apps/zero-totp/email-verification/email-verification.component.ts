@@ -3,7 +3,7 @@ import { faPaperPlane, faArrowRotateLeft, faPen, faEye, faEyeSlash } from '@fort
 import { UserService } from '../../../shared/Services/User/user.service';
 import { HttpClient } from '@angular/common/http';
 import { Router, ActivatedRoute } from '@angular/router';
-import { ApiService } from '../services/API/api.service';
+import { ApiService } from 'src/shared/Services/API/api.service';
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { ToastService } from '../../../shared/Services/Toast/toast.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';

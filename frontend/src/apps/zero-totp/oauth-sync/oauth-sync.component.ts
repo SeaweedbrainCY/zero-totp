@@ -6,7 +6,7 @@ import { HttpClient } from '@angular/common/http';
 import { faCircleNotch } from '@fortawesome/free-solid-svg-icons';
 import { Crypto } from '../../../shared/Crypto/crypto';
 import { getCookie } from '../../../shared/Utils/utils';
-import { ApiService } from '../services/API/api.service';
+import { ApiService } from 'src/shared/Services/API/api.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { TranslatePipe } from '@ngx-translate/core';
 @Component({
