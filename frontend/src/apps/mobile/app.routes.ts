@@ -2,11 +2,12 @@ import { Routes } from '@angular/router';
 import { MobileHomeComponent } from './mobile-home/mobile-home.component';
 import { PagenotfoundComponent } from 'src/shared/Views/pagenotfound/pagenotfound.component';
 import { MobileSignupComponent } from './mobile-signup/mobile-signup.component';
+import { MobileLoginComponent } from './mobile-login/mobile-login.component';
 
 export const routes: Routes = [
   { path: '', component: MobileHomeComponent },
   { path: 'signup', component: MobileSignupComponent },
-  //{ path: 'login', component: LoginComponent },
+  { path: 'login', component: MobileLoginComponent },
   //{ path: 'login/:error_param', component: LoginComponent },
   //{ path: 'vault', component: VaultComponent },
   //{ path: 'vault/locked', component: VaultComponent },
