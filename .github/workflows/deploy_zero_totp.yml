@@ -594,11 +594,14 @@ jobs:
       - name: Display current images
         run: docker images
 
+      - name: Add zero-totp.lan to hosts
+        run: echo "127.0.0.1 zero-totp.lan >> /etc/hosts"
+
       - name: Wait for API to be ready
         timeout-minutes: 2
         run: |
           echo "Waiting for API to be ready..."
-          until curl -ks https://localhost/api/v1/healthcheck | jq -e '.health == "OK"' > /dev/null 2>&1; do
+          until curl -ks https://zero-totp.lan/api/v1/healthcheck | jq -e '.health == "OK"' > /dev/null 2>&1; do
             echo "API not ready yet, retrying in 5s..."
             sleep 5
           done
