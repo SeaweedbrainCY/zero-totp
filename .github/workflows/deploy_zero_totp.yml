@@ -611,6 +611,10 @@ jobs:
           done
           echo "API is ready"
 
+      - name: Log API response on failure
+        if: failure()
+        run: curl -vks https://zero-totp.lan/api/v1/healthcheck
+
       - name: Dump API logs on failure
         if: failure()
         run: docker logs --tail 100 api || echo "no api logs"
