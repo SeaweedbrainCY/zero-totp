@@ -599,7 +599,7 @@ jobs:
         run: docker images
 
       - name: Add zero-totp.lan to hosts
-        run: echo "127.0.0.1 zero-totp.lan >> /etc/hosts"
+        run: echo "127.0.0.1 zero-totp.lan" | sudo tee -a /etc/hosts
 
       - name: Wait for API to be ready
         timeout-minutes: 2
