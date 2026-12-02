@@ -1,16 +1,13 @@
-import { Component, OnInit, DOCUMENT, signal } from '@angular/core';
+import { Component, OnInit, DOCUMENT, signal, effect } from '@angular/core';
 import { environment } from 'src/environments/environment';
 import { Renderer2, Inject } from '@angular/core';
 import { AuthServiceService } from './services/AuthService/auth-service.service';
 import { UserService } from '../../shared/Services/User/user.service';
 import { Router, ActivatedRoute, RouterOutlet, NavigationEnd } from '@angular/router';
 import { ProtectedKeychainStorageService } from './services/Capacitor/ProtectedKeychainStorage/protected-keychain-storage.service';
-import { faSignal, faBriefcaseMedical } from '@fortawesome/free-solid-svg-icons';
 import { Keyboard } from '@capacitor/keyboard';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { NavbarComponent } from './navbar/navbar.component';
 import { FooterComponent } from '../../shared/Views/footer/footer.component';
-import { TranslatePipe } from '@ngx-translate/core';
 import { filter, firstValueFrom } from 'rxjs';
 
 
@@ -19,14 +16,11 @@ import { filter, firstValueFrom } from 'rxjs';
     selector: 'app-root',
     templateUrl: './app.component.html',
     styleUrls: ['./app.component.css'],
-    imports: [FaIconComponent, NavbarComponent, RouterOutlet, FooterComponent, TranslatePipe]
+    imports: [NavbarComponent, RouterOutlet, FooterComponent]
 })
 export class AppComponent implements OnInit {
   title = 'frontend';
-  faSignal = faSignal;
-  faBriefcaseMedical = faBriefcaseMedical;
   isAppLoading = signal(true)
-  displayTroubleshootingMessage = signal(false)
 
   constructor(
     private renderer: Renderer2,
@@ -43,6 +37,13 @@ export class AppComponent implements OnInit {
     } else {
       this.renderer.setAttribute(document.documentElement, 'data-theme', 'light');
     }
+
+    // The loading screen lives in index.html so it's still shown if Angular fails to load
+    effect(() => {
+      if (!this.isAppLoading()) {
+        this.document.getElementById('loading-screen')?.remove();
+      }
+    });
   }
 
   async loadUserData(): Promise<boolean> {
@@ -82,24 +83,30 @@ export class AppComponent implements OnInit {
 
   ngOnInit(): void {
     console.log("Loading user data...")
-    setTimeout(() => {
-      if (this.isAppLoading()) {
-        this.displayTroubleshootingMessage.set(true)
-      }
-    }, 5000)
     this.loadUserData().then(async (isSuccess) => {
+      console.log("reloded" + this.userService.isEmailVerified())
+      if (isSuccess && this.userService.isEmailVerified() == false) {
+        this.router.navigate(['/emailVerification'], { relativeTo: this.route.root });
+        this.isAppLoading.set(false)
+        return
+      }
       if (isSuccess  && await this.currentRouteRequiresDecryptedVault()) {
         this.router.navigate(['/vault'], { relativeTo: this.route.root });
+        this.isAppLoading.set(false)
+        return
       }
       if (environment.isMobileApp) {
         this.router.navigate(['/login'], { relativeTo: this.route.root });
+        this.isAppLoading.set(false)
+        return
       }
       this.isAppLoading.set(false)
     }, (error) => {
       if (environment.isMobileApp) {
         this.router.navigate(['/login'], { relativeTo: this.route.root });
+        this.isAppLoading.set(false)
+        return
       }
-      this.isAppLoading.set(false)
     })
 
     if (environment.isMobileApp) {
