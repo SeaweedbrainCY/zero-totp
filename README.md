@@ -1,4 +1,11 @@
 # Zero-TOTP
+
+> [!important]
+> 
+> We're monitoring the cryptographic situation closely.
+> 
+> **Zero-TOTP vaults are protected by design.** It's encrypted on and by devices with AES-256-GCM, which is considered resistant to post-quantum threats. With zero-knowledge encryption, the key that opens it is never sent to us, and protecting it involves no public-key exchange. Recent encryption news doesn't change that. We're monitoring it, and a blog post is coming soon.
+
 <p align="center">
     <img src="https://img.shields.io/uptimerobot/status/m794827592-25c510a0c14f34a3812711a9%20?label=Frontend&link=zero-totp.com"/>
     <img src="https://img.shields.io/uptimerobot/ratio/m794827592-25c510a0c14f34a3812711a9?label=Frontend%20uptime%20(30d)">
