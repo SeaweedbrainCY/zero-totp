@@ -580,6 +580,10 @@ jobs:
         timeout-minutes: 10
         run: npx playwright install webkit firefox chromium --with-deps
 
+      - name: Check Playwright is up to date
+        working-directory: ./e2e-tests
+        run: sh ./check_playwright_version.sh
+
       - name: Use last published image
         working-directory: ./e2e-tests
         run: |
@@ -595,7 +599,7 @@ jobs:
         run: docker images
 
       - name: Add zero-totp.lan to hosts
-        run: echo "127.0.0.1 zero-totp.lan >> /etc/hosts"
+        run: echo "127.0.0.1 zero-totp.lan" | sudo tee -a /etc/hosts
 
       - name: Wait for API to be ready
         timeout-minutes: 2
@@ -607,9 +611,13 @@ jobs:
           done
           echo "API is ready"
 
+      - name: Log API response on failure
+        if: failure()
+        run: curl -vks https://zero-totp.lan/api/v1/healthcheck
+
       - name: Dump API logs on failure
         if: failure()
-        run: docker logs --tail 100 api
+        run: docker logs --tail 100 api || echo "no api logs"
 
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a #v7.0.1
         if: ${{ failure() }}
