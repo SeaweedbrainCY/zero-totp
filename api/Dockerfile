@@ -19,7 +19,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     uv sync --locked --no-dev
 
 
-FROM python:3.15.2-alpine3.24
+FROM python:3.15.3-alpine3.25
 
 COPY --from=builder /api/venv /api/venv
 # Remove pip to remove pip pre-imported packages (the uv venv doesn't ship pip)
