@@ -4,6 +4,8 @@ import { PagenotfoundComponent } from 'src/shared/Views/pagenotfound/pagenotfoun
 import { MobileSignupComponent } from './mobile-signup/mobile-signup.component';
 import { MobileLoginComponent } from './mobile-login/mobile-login.component';
 import { AccountComponent } from 'src/shared/Component/account/account.component';
+import { CallbackComponent } from 'src/shared/Component/callback/callback.component';
+
 
 export const routes: Routes = [
   { path: '', component: MobileHomeComponent },
@@ -20,7 +22,7 @@ export const routes: Routes = [
   { path: "account", component: AccountComponent },
   //{ path: "privacy", component: PrivacyPolicyComponent },
   //{ path: "changelog", component: ChangelogComponent },
-  //{ path: "oauth/callback", component: CallbackComponent },
+  { path: "oauth/callback", component: CallbackComponent },
   //{ path: "oauth/synchronize", component: OauthSyncComponent },
   //{ path: "preferences", component: PreferencesComponent },
   //{ path: "opensource", component: OpenSourceLibraryComponent },
