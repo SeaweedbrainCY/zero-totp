@@ -1,5 +1,5 @@
 import { Injectable } from '@angular/core';
-import { sanitize } from '../../../../shared/Utils/utils';
+import { sanitize } from 'src/shared/Utils/utils';
 
 @Injectable({
   providedIn: 'root'
