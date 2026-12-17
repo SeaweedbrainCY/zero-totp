@@ -43,6 +43,7 @@ export class UserService {
   public local_vault_service: WritableSignal<LocalVaultV1Service | null> = signal(null);
   public googleDriveSync: WritableSignal<boolean | null> = signal(null);
   public vault_tags: WritableSignal<string[]> = signal([]);
+  public isVerified: WritableSignal<boolean> = signal(false);
 
   public is_vault_in_memory: boolean = false;
 
@@ -337,7 +338,7 @@ export class UserService {
           this.derivedKeySalt.set(getZKEResult.derivedKeySalt)
           const result:LoginResult = {
             successful: true,
-            isUserVerified: false,
+            isUserVerified: true,
             refreshToken: response.body!.refresh_token,
             sessionToken: response.body!.session_token
           }
