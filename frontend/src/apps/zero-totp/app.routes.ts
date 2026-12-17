@@ -8,7 +8,7 @@ import { LogoutComponent } from './logout/logout.component';
 import { AccountComponent } from '../../shared/Component/account/account.component';
 import { PagenotfoundComponent } from '../../shared/Views/pagenotfound/pagenotfound.component';
 import { QrcodeReaderComponent } from './qrcode-reader/qrcode-reader.component';
-import { PrivacyPolicyComponent } from './privacy-policy/privacy-policy.component';
+import { PrivacyPolicyComponent } from '../../shared/Component/privacy-policy/privacy-policy.component';
 import { ChangelogComponent } from '../../shared/Views/changelog/changelog.component';
 import { CallbackComponent } from '../../shared/Component/callback/callback.component';
 import { OauthSyncComponent } from '../../shared/Component/oauth-sync/oauth-sync.component';
