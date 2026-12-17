@@ -1,17 +1,17 @@
 import { Component, OnInit, signal, Signal, WritableSignal } from '@angular/core';
 import { faEnvelope, faLock, faCheck, faUser, faCog, faShield, faHourglassStart, faCircleInfo, faArrowsRotate, faFlask, faTrash, faVault, faExclamationTriangle, faEye, faEyeSlash, faCircleExclamation, faCircleNotch, faLightbulb, faL } from '@fortawesome/free-solid-svg-icons';
-import { UserService, CommonError as UserServiceCommonError } from '../../../shared/Services/User/user.service';
-import { TOTPEntry, TOTPEntryFromJSON, TOTPEntryToJSON } from '../../../shared/models/totp-entry';
+import { UserService, CommonError as UserServiceCommonError } from '../../Services/User/user.service';
+import { TOTPEntry, TOTPEntryFromJSON, TOTPEntryToJSON } from '../../models/totp-entry';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 
-import { sanitize } from '../../../shared/Utils/utils';
+import { sanitize } from '../../Utils/utils';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
-import { Crypto } from '../../../shared/Crypto/crypto';
+import { Crypto } from '../../Crypto/crypto';
 import { Buffer } from 'buffer';
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
-import { ToastService } from '../../../shared/Services/Toast/toast.service';
+import { ToastService } from '../../Services/Toast/toast.service';
 import { ApiService } from 'src/shared/Services/API/api.service';
-import { VaultService } from '../../../shared/Services/VaultService/vault.service';
+import { VaultService } from '../../Services/VaultService/vault.service';
 import { TrailingSlashPathLocationStrategy, NgClass } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { FormsModule } from '@angular/forms';

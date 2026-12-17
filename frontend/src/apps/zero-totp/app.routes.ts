@@ -5,7 +5,7 @@ import { LoginComponent } from './login/login.component';
 import { VaultComponent } from './vault/vault.component';
 import { EditTOTPComponent } from './edit-totp/edit-totp.component';
 import { LogoutComponent } from './logout/logout.component';
-import { AccountComponent } from './account/account.component';
+import { AccountComponent } from '../../shared/Component/account/account.component';
 import { PagenotfoundComponent } from '../../shared/Views/pagenotfound/pagenotfound.component';
 import { QrcodeReaderComponent } from './qrcode-reader/qrcode-reader.component';
 import { PrivacyPolicyComponent } from './privacy-policy/privacy-policy.component';

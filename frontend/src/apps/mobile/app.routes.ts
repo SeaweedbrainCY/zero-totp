@@ -3,6 +3,7 @@ import { MobileHomeComponent } from './mobile-home/mobile-home.component';
 import { PagenotfoundComponent } from 'src/shared/Views/pagenotfound/pagenotfound.component';
 import { MobileSignupComponent } from './mobile-signup/mobile-signup.component';
 import { MobileLoginComponent } from './mobile-login/mobile-login.component';
+import { AccountComponent } from 'src/shared/Component/account/account.component';
 
 export const routes: Routes = [
   { path: '', component: MobileHomeComponent },
@@ -16,7 +17,7 @@ export const routes: Routes = [
   //{ path: 'qrcode', component: QrcodeReaderComponent },
   //{ path: "logout", component: LogoutComponent },
   //{ path: "lock", component: LogoutComponent },
-  //{ path: "account", component: AccountComponent },
+  { path: "account", component: AccountComponent },
   //{ path: "privacy", component: PrivacyPolicyComponent },
   //{ path: "changelog", component: ChangelogComponent },
   //{ path: "oauth/callback", component: CallbackComponent },
