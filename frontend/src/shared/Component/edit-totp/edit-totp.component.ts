@@ -29,7 +29,7 @@ import {
 import { domain_name_validator, sanitize } from '../../Utils/utils';
 
 import { Crypto } from '../../Crypto/crypto';
-import { QrCodeTOTP } from '../../../apps/zero-totp/services/qr-code-totp/qr-code-totp.service';
+import { QrCodeTOTP } from '../../Services/qr-code-totp/qr-code-totp.service';
 import URLParse from 'url-parse';
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { ToastService } from '../../Services/Toast/toast.service';
