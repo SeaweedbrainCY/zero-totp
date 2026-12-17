@@ -23,7 +23,7 @@ export const routes: Routes = [
   //{ path: "logout", component: LogoutComponent },
   //{ path: "lock", component: LogoutComponent },
   { path: "account", component: AccountComponent },
-  //{ path: "privacy", component: PrivacyPolicyComponent },
+  { path: "privacy", component: PrivacyPolicyComponent },
   //{ path: "changelog", component: ChangelogComponent },
   { path: "oauth/callback", component: CallbackComponent },
   { path: "oauth/synchronize", component: OauthSyncComponent },
