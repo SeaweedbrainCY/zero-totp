@@ -2,7 +2,7 @@ import { Routes } from '@angular/router';
 import { HomeComponent } from './home/home.component';
 import { SignupComponent } from './signup/signup.component';
 import { LoginComponent } from './login/login.component';
-import { VaultComponent } from './vault/vault.component';
+import { VaultComponent } from '../../shared/Component/vault/vault.component';
 import { EditTOTPComponent } from '../../shared/Component/edit-totp/edit-totp.component';
 import { LogoutComponent } from './logout/logout.component';
 import { AccountComponent } from '../../shared/Component/account/account.component';
@@ -12,7 +12,7 @@ import { PrivacyPolicyComponent } from '../../shared/Component/privacy-policy/pr
 import { ChangelogComponent } from '../../shared/Views/changelog/changelog.component';
 import { CallbackComponent } from '../../shared/Component/callback/callback.component';
 import { OauthSyncComponent } from '../../shared/Component/oauth-sync/oauth-sync.component';
-import { PreferencesComponent } from './preferences/preferences.component';
+import { PreferencesComponent } from '../../shared/Component/preferences/preferences.component';
 import { OpenSourceLibraryComponent } from '../../shared/Views/open-source-library/open-source-library.component';
 import { EmailVerificationComponent } from '../../shared/Component/email-verification/email-verification.component';
 import { ImportVaultComponent } from '../../shared/Component/import-vault/import-vault.component';

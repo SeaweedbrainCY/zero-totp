@@ -11,6 +11,8 @@ import { FaqComponent } from 'src/shared/Component/faq/faq.component';
 import { OauthSyncComponent } from 'src/shared/Component/oauth-sync/oauth-sync.component';
 import { PrivacyPolicyComponent } from 'src/shared/Component/privacy-policy/privacy-policy.component';
 import { ImportVaultComponent } from 'src/shared/Component/import-vault/import-vault.component';
+import { ChangelogComponent } from 'src/shared/Views/changelog/changelog.component';
+
 
 export const routes: Routes = [
   { path: '', component: MobileHomeComponent },
@@ -26,7 +28,7 @@ export const routes: Routes = [
   //{ path: "lock", component: LogoutComponent },
   { path: "account", component: AccountComponent },
   { path: "privacy", component: PrivacyPolicyComponent },
-  //{ path: "changelog", component: ChangelogComponent },
+  { path: "changelog", component: ChangelogComponent },
   { path: "oauth/callback", component: CallbackComponent },
   { path: "oauth/synchronize", component: OauthSyncComponent },
   //{ path: "preferences", component: PreferencesComponent },
