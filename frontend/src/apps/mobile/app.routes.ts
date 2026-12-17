@@ -9,6 +9,8 @@ import { EditTOTPComponent } from 'src/shared/Component/edit-totp/edit-totp.comp
 import { EmailVerificationComponent } from 'src/shared/Component/email-verification/email-verification.component';
 import { FaqComponent } from 'src/shared/Component/faq/faq.component';
 import { OauthSyncComponent } from 'src/shared/Component/oauth-sync/oauth-sync.component';
+import { PrivacyPolicyComponent } from 'src/shared/Component/privacy-policy/privacy-policy.component';
+import { ImportVaultComponent } from 'src/shared/Component/import-vault/import-vault.component';
 
 export const routes: Routes = [
   { path: '', component: MobileHomeComponent },
@@ -30,8 +32,8 @@ export const routes: Routes = [
   //{ path: "preferences", component: PreferencesComponent },
   //{ path: "opensource", component: OpenSourceLibraryComponent },
   { path: "emailVerification", component: EmailVerificationComponent },
-  //{ path: "import/vault", component: ImportVaultComponent },
-  //{ path: "import/vault/:type/:step", component: ImportVaultComponent },
+  { path: "import/vault", component: ImportVaultComponent },
+  { path: "import/vault/:type/:step", component: ImportVaultComponent },
   { path: "faq", component: FaqComponent },
   { path: "faq/:id", component: FaqComponent },
   { path: '**', component: PagenotfoundComponent }
