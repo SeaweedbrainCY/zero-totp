@@ -4,11 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { environment } from 'src/environments/environment';
 import { Router, ActivatedRoute } from '@angular/router';
 import { UserService } from '../../Services/User/user.service';
-import { Crypto } from '../../Crypto/crypto';
-import { AuthServiceService, AuthToken } from '../../../apps/zero-totp/services/AuthService/auth-service.service';
-import { LocalVaultV1Service, UploadVaultStatus } from '../../Services/upload-vault/LocalVaultv1Service.service';
 import { isDeviceMobile } from '../../Utils/utils';
-import { VaultService } from '../../Services/VaultService/vault.service';
 import { ApiService } from 'src/shared/Services/API/api.service';
 import { ToastService } from '../../Services/Toast/toast.service';
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
@@ -80,12 +76,9 @@ export class SharedLoginComponent implements OnInit {
     private router: Router,
     private route: ActivatedRoute,
     private userService: UserService,
-    private crypto: Crypto,
     private translate: TranslateService,
     private toast: ToastService,
-    private vaultService: VaultService,
     private apiService: ApiService,
-    private authService: AuthServiceService,
     public displayPreferences: DisplayPreferencesService
   ) {
   }
