@@ -14,7 +14,7 @@ import { CallbackComponent } from '../../shared/Component/callback/callback.comp
 import { OauthSyncComponent } from './oauth-sync/oauth-sync.component';
 import { PreferencesComponent } from './preferences/preferences.component';
 import { OpenSourceLibraryComponent } from '../../shared/Views/open-source-library/open-source-library.component';
-import { EmailVerificationComponent } from './email-verification/email-verification.component';
+import { EmailVerificationComponent } from '../../shared/Component/email-verification/email-verification.component';
 import { ImportVaultComponent } from './import-vault/import-vault.component';
 import { FaqComponent } from './faq/faq.component';
 

@@ -6,6 +6,8 @@ import { MobileLoginComponent } from './mobile-login/mobile-login.component';
 import { AccountComponent } from 'src/shared/Component/account/account.component';
 import { CallbackComponent } from 'src/shared/Component/callback/callback.component';
 import { EditTOTPComponent } from 'src/shared/Component/edit-totp/edit-totp.component';
+import { EmailVerificationComponent } from 'src/shared/Component/email-verification/email-verification.component';
+
 
 export const routes: Routes = [
   { path: '', component: MobileHomeComponent },
@@ -26,7 +28,7 @@ export const routes: Routes = [
   //{ path: "oauth/synchronize", component: OauthSyncComponent },
   //{ path: "preferences", component: PreferencesComponent },
   //{ path: "opensource", component: OpenSourceLibraryComponent },
-  //{ path: "emailVerification", component: EmailVerificationComponent },
+  { path: "emailVerification", component: EmailVerificationComponent },
   //{ path: "import/vault", component: ImportVaultComponent },
   //{ path: "import/vault/:type/:step", component: ImportVaultComponent },
   //{ path: "faq", component: FaqComponent },

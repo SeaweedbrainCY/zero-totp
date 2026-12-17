@@ -1,11 +1,11 @@
 import { Component, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { faPaperPlane, faArrowRotateLeft, faPen, faEye, faEyeSlash } from '@fortawesome/free-solid-svg-icons';
-import { UserService } from '../../../shared/Services/User/user.service';
+import { UserService } from '../../Services/User/user.service';
 import { HttpClient } from '@angular/common/http';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ApiService } from 'src/shared/Services/API/api.service';
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
-import { ToastService } from '../../../shared/Services/Toast/toast.service';
+import { ToastService } from '../../Services/Toast/toast.service';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { FormsModule } from '@angular/forms';
 import { NgClass } from '@angular/common';
