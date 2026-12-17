@@ -12,7 +12,7 @@ import { TranslateService, TranslatePipe } from '@ngx-translate/core';
 import { ToastService } from '../../../shared/Services/Toast/toast.service';
 import { TOTP } from "totp-generator"
 import { VaultService, DecryptedVaultResult } from '../../../shared/Services/VaultService/vault.service';
-import { GlobalConfigurationService } from '../services/GlobalConfiguration/global-configuration.service';
+import { GlobalConfigurationService } from 'src/shared/Services/GlobalConfiguration/global-configuration.service';
 import { ApiService } from 'src/shared/Services/API/api.service';
 import { environment } from 'src/environments/environment';
 import { FormsModule } from '@angular/forms';
