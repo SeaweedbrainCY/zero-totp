@@ -7,7 +7,7 @@ import { ApiService } from 'src/shared/Services/API/api.service';
 import { environment } from 'src/environments/environment';
 import { AuthServiceService } from '../services/AuthService/auth-service.service';
 import { firstValueFrom } from 'rxjs';
-import { FaIconComponent } from '@fortawesome/angular-fontawesome';git
+import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { TranslatePipe } from '@ngx-translate/core';
 @Component({
     selector: 'app-logout',
