@@ -8,6 +8,7 @@ import { CallbackComponent } from 'src/shared/Component/callback/callback.compon
 import { EditTOTPComponent } from 'src/shared/Component/edit-totp/edit-totp.component';
 import { EmailVerificationComponent } from 'src/shared/Component/email-verification/email-verification.component';
 import { FaqComponent } from 'src/shared/Component/faq/faq.component';
+import { OauthSyncComponent } from 'src/shared/Component/oauth-sync/oauth-sync.component';
 
 export const routes: Routes = [
   { path: '', component: MobileHomeComponent },
@@ -25,7 +26,7 @@ export const routes: Routes = [
   //{ path: "privacy", component: PrivacyPolicyComponent },
   //{ path: "changelog", component: ChangelogComponent },
   { path: "oauth/callback", component: CallbackComponent },
-  //{ path: "oauth/synchronize", component: OauthSyncComponent },
+  { path: "oauth/synchronize", component: OauthSyncComponent },
   //{ path: "preferences", component: PreferencesComponent },
   //{ path: "opensource", component: OpenSourceLibraryComponent },
   { path: "emailVerification", component: EmailVerificationComponent },

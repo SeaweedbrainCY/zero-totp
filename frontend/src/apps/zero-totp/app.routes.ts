@@ -11,7 +11,7 @@ import { QrcodeReaderComponent } from './qrcode-reader/qrcode-reader.component';
 import { PrivacyPolicyComponent } from './privacy-policy/privacy-policy.component';
 import { ChangelogComponent } from '../../shared/Views/changelog/changelog.component';
 import { CallbackComponent } from '../../shared/Component/callback/callback.component';
-import { OauthSyncComponent } from './oauth-sync/oauth-sync.component';
+import { OauthSyncComponent } from '../../shared/Component/oauth-sync/oauth-sync.component';
 import { PreferencesComponent } from './preferences/preferences.component';
 import { OpenSourceLibraryComponent } from '../../shared/Views/open-source-library/open-source-library.component';
 import { EmailVerificationComponent } from '../../shared/Component/email-verification/email-verification.component';
