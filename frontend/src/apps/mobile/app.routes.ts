@@ -5,7 +5,7 @@ import { MobileSignupComponent } from './mobile-signup/mobile-signup.component';
 import { MobileLoginComponent } from './mobile-login/mobile-login.component';
 import { AccountComponent } from 'src/shared/Component/account/account.component';
 import { CallbackComponent } from 'src/shared/Component/callback/callback.component';
-
+import { EditTOTPComponent } from 'src/shared/Component/edit-totp/edit-totp.component';
 
 export const routes: Routes = [
   { path: '', component: MobileHomeComponent },
@@ -14,8 +14,8 @@ export const routes: Routes = [
   //{ path: 'login/:error_param', component: LoginComponent },
   //{ path: 'vault', component: VaultComponent },
   //{ path: 'vault/locked', component: VaultComponent },
-  //{ path: 'vault/edit/:id', component: EditTOTPComponent },
-  //{ path: 'vault/add', component: EditTOTPComponent },
+  { path: 'vault/edit/:id', component: EditTOTPComponent },
+  { path: 'vault/add', component: EditTOTPComponent },
   //{ path: 'qrcode', component: QrcodeReaderComponent },
   //{ path: "logout", component: LogoutComponent },
   //{ path: "lock", component: LogoutComponent },

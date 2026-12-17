@@ -6,12 +6,12 @@ import {
   ChangeDetectionStrategy,
 } from '@angular/core';
 import { Router, ActivatedRoute, NavigationEnd } from '@angular/router';
-import { UserService } from '../../../shared/Services/User/user.service';
+import { UserService } from '../../Services/User/user.service';
 import {
   TOTPEntry,
   TOTPEntryFromJSON,
   TOTPEntryToJSON,
-} from '../../../shared/models/totp-entry';
+} from '../../models/totp-entry';
 import { HttpClient } from '@angular/common/http';
 import {
   faChevronCircleLeft,
@@ -26,13 +26,13 @@ import {
   faEye,
   faXmark,
 } from '@fortawesome/free-solid-svg-icons';
-import { domain_name_validator, sanitize } from '../../../shared/Utils/utils';
+import { domain_name_validator, sanitize } from '../../Utils/utils';
 
-import { Crypto } from '../../../shared/Crypto/crypto';
-import { QrCodeTOTP } from '../services/qr-code-totp/qr-code-totp.service';
+import { Crypto } from '../../Crypto/crypto';
+import { QrCodeTOTP } from '../../../apps/zero-totp/services/qr-code-totp/qr-code-totp.service';
 import URLParse from 'url-parse';
 import { TranslateService, TranslatePipe } from '@ngx-translate/core';
-import { ToastService } from '../../../shared/Services/Toast/toast.service';
+import { ToastService } from '../../Services/Toast/toast.service';
 import { TOTP } from 'totp-generator';
 import { ApiService } from 'src/shared/Services/API/api.service';
 import { NgClass } from '@angular/common';

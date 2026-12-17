@@ -3,7 +3,7 @@ import { HomeComponent } from './home/home.component';
 import { SignupComponent } from './signup/signup.component';
 import { LoginComponent } from './login/login.component';
 import { VaultComponent } from './vault/vault.component';
-import { EditTOTPComponent } from './edit-totp/edit-totp.component';
+import { EditTOTPComponent } from '../../shared/Component/edit-totp/edit-totp.component';
 import { LogoutComponent } from './logout/logout.component';
 import { AccountComponent } from '../../shared/Component/account/account.component';
 import { PagenotfoundComponent } from '../../shared/Views/pagenotfound/pagenotfound.component';
