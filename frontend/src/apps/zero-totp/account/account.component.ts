@@ -408,18 +408,18 @@ export class AccountComponent implements OnInit {
                                 this.stepsDone.update(steps => [...steps, "backup"])
                                 this.toast.success(this.translate.instant("account.passphrase.popup.updating.success"));
                                 this.userService.clear()
-                                this.router.navigate(["/login"], { relativeTo: this.route.root });
+                                this.router.navigate(["/logout"], { relativeTo: this.route.root });
                               }, error => {
                                 this.updateAbortedWithSuccess('#8 Backup of your vault on Google drive. Reason : ' + error)
                                 this.userService.clear()
-                                this.router.navigate(["/login"], { relativeTo: this.route.root });
+                                this.router.navigate(["/logout"], { relativeTo: this.route.root });
                               });
                             }
                             this.toast.success(this.translate.instant("account.passphrase.popup.updating.success"));
-                            this.router.navigate(["/login"], { relativeTo: this.route.root });
+                            this.router.navigate(["/logout"], { relativeTo: this.route.root });
                           }, error => {
                             this.updateAbortedWithSuccess('#7 Deletion of your all google drive backup. Reason : ' + error)
-                            this.router.navigate(["/login"], { relativeTo: this.route.root });
+                            this.router.navigate(["/logout"], { relativeTo: this.route.root });
                           });
                         } else {
                           if (this.isGoogleDriveBackupEnabled()) {
@@ -427,14 +427,14 @@ export class AccountComponent implements OnInit {
 
                               this.stepsDone.update(steps => [...steps, "backup"])
                               this.toast.success(this.translate.instant("account.passphrase.popup.updating.success"));
-                              this.router.navigate(["/login"], { relativeTo: this.route.root });
+                              this.router.navigate(["/logout"], { relativeTo: this.route.root });
                             }, error => {
                               this.updateAbortedWithSuccess('#8 Backup of your vault on Google drive. . Reason : ' + error.message)
-                              this.router.navigate(["/login"], { relativeTo: this.route.root });
+                              this.router.navigate(["/logout"], { relativeTo: this.route.root });
                             });
                           } else {
                             this.toast.success(this.translate.instant("account.passphrase.popup.updating.success"));
-                            this.router.navigate(["/login"], { relativeTo: this.route.root });
+                            this.router.navigate(["/logout"], { relativeTo: this.route.root });
                           }
                         }
                       }, error => {
