@@ -10,6 +10,8 @@ from CryptoClasses.hash_func import Bcrypt
 import Utils.utils as utils
 from flask import request, redirect, make_response
 import threading
+from connexion import context
+from Services.sessions import revoke as sessionRevoke
 
 
 # GET /user/derived-key-salt
@@ -90,6 +92,13 @@ def update_vault(src_ip, user_obj, body):
     except Exception as e:
         logging.error("Unknown error while sending information email" + str(e))
     logging.info(f"User {user_obj.id} has successfully updated their vault and passphrase.")
+
+
+    try :
+        token = context.context.get("token_info")["token"]
+        sessionRevoke.revokeAllSessionsButTheCurrentOne(userid=user_obj.id, sessionToken=token)
+    except Exception as e:
+        logging.error(f"An error occured while revoking all session of user {user_obj.id}. Error: {e}")
     return {"message": "Vault updated"}, 201
 
 
