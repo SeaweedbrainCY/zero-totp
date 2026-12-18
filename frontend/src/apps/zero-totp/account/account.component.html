@@ -33,6 +33,16 @@
           </div>
           <div class="form-container mt-6">
             <h1 class="has-text-info has-text-weight-bold is-size-3">
+              {{ 'account.security.title' | translate }}
+            </h1>
+            <div style="border-bottom: 1px solid silver"></div>
+            <div class="buttons mt-4">
+              <button class="button is-danger is-outlined" [ngClass]="{'is-loading': isRevokingSession()}" (click)="revokeAllSessionsConfirmModalActive.set(true)"> {{
+                'account.security.revoke-all-sessions' | translate }}</button>
+            </div>
+          </div>
+          <div class="form-container mt-6">
+            <h1 class="has-text-info has-text-weight-bold is-size-3">
               {{ 'account.username.title' | translate }}
             </h1>
             <div style="border-bottom: 1px solid silver"></div>
@@ -437,3 +447,34 @@
         [disabled]="deleteGoogleDriveBackup() == undefined">{{ 'continue' | translate }}</button>
     </footer>
   </div>
+</div>
+
+<div class="modal px-4" [ngClass]="{'is-active': revokeAllSessionsConfirmModalActive()}">
+  <div class="modal-background" (click)="!isRevokingSession() && revokeAllSessionsConfirmModalActive.set(false)"></div>
+  <div class="modal-card">
+    <header class="modal-card-head py-4 px-5">
+      <p class="modal-card-title is-size-5 has-text-weight-bold has-text-danger is-flex-shrink-1 pr-3">
+        <fa-icon [icon]="faExclamationTriangle" class="mr-2"></fa-icon>
+        {{ 'account.security.revoke-all-sessions.modal.title' | translate }}
+      </p>
+      <button class="delete" aria-label="close" [disabled]="isRevokingSession()" (click)="revokeAllSessionsConfirmModalActive.set(false)"></button>
+    </header>
+    <section class="modal-card-body py-4 px-5">
+      <p class="mb-3">
+        {{ 'account.security.revoke-all-sessions.modal.description' | translate }}
+      </p>
+      <div class="notification is-warning is-light py-3 px-4 mb-0">
+        <fa-icon [icon]="faCircleExclamation" class="mr-2"></fa-icon>
+        <strong>{{ 'account.security.revoke-all-sessions.modal.current-session-warning' | translate }}</strong>
+      </div>
+    </section>
+    <footer class="modal-card-foot py-3 px-5 is-justify-content-flex-end is-gap-2">
+      <button class="button" [disabled]="isRevokingSession()" (click)="revokeAllSessionsConfirmModalActive.set(false)">
+        {{ 'cancel' | translate }}
+      </button>
+      <button class="button is-danger" [ngClass]="{'is-loading': isRevokingSession()}" (click)="clickRevokeAllSession()">
+        {{ 'account.security.revoke-all-sessions.modal.confirm' | translate }}
+      </button>
+    </footer>
+  </div>
+</div>
