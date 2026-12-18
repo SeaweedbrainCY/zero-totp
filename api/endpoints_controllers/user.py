@@ -96,7 +96,7 @@ def update_vault(src_ip, user_obj, body):
 
 # PUT /user/sessions/invalidate-all
 @require_active_user
-def invalidate_all_sessions(src_ip, user_obj, _):
+def invalidate_all_sessions(src_ip, user_obj):
     success = SessionRepo().revoke_all_session_by_userid(user_obj.id)
     if success:
         return {"success": success}, 200
