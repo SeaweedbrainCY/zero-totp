@@ -101,4 +101,4 @@ def invalidate_all_sessions(src_ip, user_obj):
     if success:
         return {"success": success}, 200
     logging.error(f"An error occured while revoking all session of {user_obj.id}. revoke_all_session_by_userid returned non-True")
-    return {"success":false}, 500
+    return {"success":False}, 500
