@@ -1099,6 +1099,27 @@ paths:
           description: Unauthorized
         "403":
           description: Access denied
+  /user/sessions/invalidate-all:
+    put:
+      operationId: endpoints_controllers.user.invalidate_all_sessions
+      tags:
+        - User
+      summary: Invalidate all sessions of a user
+      responses:
+        "200":
+          description: All sessions have been successfully invalidated
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  success:
+                    type: boolean
+                    example: true
+        "401":
+          description: Unauthorized
+        "403":
+          description: Access denied
 
 components:
   securitySchemes:
