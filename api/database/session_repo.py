@@ -55,3 +55,15 @@ class SessionRepo:
             session.revoke_timestamp = dt.datetime.now(dt.UTC).timestamp()
         db.session.commit()
         return True
+
+
+    def revoke_all_user_session_but_current(self, user_id:int, current_session_id:str) -> bool:
+        sessions = db.session.query(Session).filter(
+            Session.user_id == user_id,
+            Session.id != current_session_id,
+            Session.revoke_timestamp == None,
+        ).all()
+        for session in sessions:
+            session.revoke_timestamp = dt.datetime.now(dt.UTC).timestamp()
+        db.session.commit()
+        return True
