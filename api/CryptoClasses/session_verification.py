@@ -24,7 +24,7 @@ def verify_session(token):
         if float(session_token.session.expiration_timestamp) < dt.datetime.now(dt.UTC).timestamp():
             logging.info(f"Rejected session token {session_token.id} because the parent session has expired. User {session_token.user_id}")
             raise Forbidden("Session expired")
-        if session_token.session.revoke_timestamp is not None and  float(session_token.session.revoke_timestamp) <= dt.datetime.now(dt.UTC).timestamp():
+        if session_token.session.revoke_timestamp is not None :
             logging.info(f"Rejected session token {session_token.id} because the parent session has been revoked. User {session_token.user_id}")
             raise Forbidden("Session expired")
         return  {"uid" : session_token.user_id, "token": token}
