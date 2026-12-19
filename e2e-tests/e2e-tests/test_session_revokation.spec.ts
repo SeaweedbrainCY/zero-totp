@@ -40,6 +40,6 @@ test('Test session revokation', async ({ page }) => {
 
   // Test if access is revoked in browser 2
   await page2.goto('https://zero-totp.lan/vault');
-  await page2.waitForURL('**/vault/**');
-  //await page2.waitForURL('**/login/**');
+  //await page2.waitForURL('**/vault/**');
+  await page2.waitForURL('**/login/**');
 });
