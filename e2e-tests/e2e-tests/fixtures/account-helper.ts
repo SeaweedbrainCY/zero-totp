@@ -10,7 +10,7 @@ type TestCredentials = {
 // Factory function to generate unique test data with faker
 function generateUniqueCredentials(): TestCredentials {
   return {
-    email: faker.internet.email({ firstName:"test", lastName:"test" }),
+    email: faker.internet.email({ firstName:faker.string.alphanumeric({length: 4, casing: "lower"}), lastName:"test" }),
     passphrase: faker.internet.password({ length: 16, prefix: "A12_" }),
     username: `Test-${faker.string.alphanumeric(8).toUpperCase()}`,
   };
