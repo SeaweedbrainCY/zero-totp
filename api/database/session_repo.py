@@ -1,4 +1,4 @@
-from database.db import db 
+from database.db import db
 from zero_totp_db_model.model import Session
 import datetime as dt
 from environment import conf, logging
@@ -21,7 +21,7 @@ class SessionRepo:
             expiration_timestamp=expiration_timestamp
         )
         return session
-    
+
     def update_last_active(self, session_id:str, timestamp:float, ip: str|None) -> bool:
         session = db.session.query(Session).filter(Session.id == session_id).first()
         if session != None:
@@ -34,7 +34,7 @@ class SessionRepo:
 
     def get_session_by_id(self, session_id:str) -> Session|None:
         return db.session.query(Session).filter(Session.id == session_id).first()
-    
+
     def revoke(self, session_id:str) -> bool:
         session = self.get_session_by_id(session_id)
         if session != None:
@@ -48,3 +48,22 @@ class SessionRepo:
         for session in sessions:
             db.session.delete(session)
         db.session.commit()
+
+    def revoke_all_session_by_userid(self, user_id:int) -> bool:
+        sessions = db.session.query(Session).filter(Session.user_id == user_id).all()
+        for session in sessions:
+            session.revoke_timestamp = dt.datetime.now(dt.UTC).timestamp()
+        db.session.commit()
+        return True
+
+
+    def revoke_all_user_session_but_current(self, user_id:int, current_session_id:str) -> bool:
+        sessions = db.session.query(Session).filter(
+            Session.user_id == user_id,
+            Session.id != current_session_id,
+            Session.revoke_timestamp == None,
+        ).all()
+        for session in sessions:
+            session.revoke_timestamp = dt.datetime.now(dt.UTC).timestamp()
+        db.session.commit()
+        return True

@@ -1,13 +1,23 @@
 from app import app
 from database.db import db 
+from database.session_token_repo import SessionTokenRepo
+import datetime as dt
+from hashlib import sha256
 import unittest
 import controllers
 from unittest.mock import patch
-from zero_totp_db_model.model import User, TOTP_secret, ZKE_encryption_key
+from zero_totp_db_model.model import (
+    User,
+    TOTP_secret,
+    ZKE_encryption_key,
+    Session as SessionModel,
+    SessionToken as SessionTokenModel,
+    RefreshToken as RefreshTokenModel,
+)
 from environment import conf
 from uuid import uuid4
 import json
-from CryptoClasses import hash_func
+from CryptoClasses import hash_func, refresh_token as refresh_token_helper
 from Utils import utils
 
 class TestUpdateVault(unittest.TestCase):
@@ -44,7 +54,7 @@ class TestUpdateVault(unittest.TestCase):
             self.foreign_totp = TOTP_secret(uuid=self.foreign_totp_id, user_id=self.other_user_id, secret_enc = "enc")
             db.session.add(self.foreign_totp)
             db.session.commit()
-            self.session_token,_ = utils.generate_new_session(user=user, ip_address=None)
+            self.session_token, self.refresh_token = utils.generate_new_session(user=user, ip_address=None)
 
             
        
@@ -182,4 +192,239 @@ class TestUpdateVault(unittest.TestCase):
             user = db.session.query(User).filter_by(id=self.user_id).first()
             user.isBlocked = False
             db.session.commit()
+
+    def test_update_vault_keeps_current_session_and_tokens_active(self):
+        with self.flask_application.app.app_context():
+            response = self.client.put(
+                self.endpoint,
+                json=self.payload,
+                cookies={"session-token": self.session_token},
+            )
+            self.assertEqual(response.status_code, 201)
+
+            current_st = SessionTokenRepo().get_session_token(self.session_token)
+            current_rt = db.session.query(RefreshTokenModel).filter_by(
+                hashed_token=sha256(self.refresh_token.encode()).hexdigest()
+            ).one()
+
+            self.assertIsNone(current_st.session.revoke_timestamp)
+            self.assertIsNone(current_st.revoke_timestamp)
+            self.assertIsNone(current_rt.revoke_timestamp)
+
+            whoami_resp = self.client.get(
+                "/api/v1/whoami",
+                cookies={"session-token": self.session_token},
+            )
+            self.assertEqual(whoami_resp.status_code, 200)
+
+            refresh_resp = self.client.put(
+                "/api/v1/auth/refresh",
+                cookies={
+                    "session-token": self.session_token,
+                    "refresh-token": self.refresh_token,
+                },
+            )
+            self.assertEqual(refresh_resp.status_code, 200)
+
+    def test_update_vault_revokes_all_other_sessions_and_tokens(self):
+        with self.flask_application.app.app_context():
+            user = db.session.query(User).filter_by(id=self.user_id).one()
+            other_st_1, other_rt_1 = utils.generate_new_session(user=user, ip_address="1.1.1.1")
+            other_st_2, other_rt_2 = utils.generate_new_session(user=user, ip_address="8.8.8.8")
+
+            before_ts = dt.datetime.now(dt.UTC).timestamp()
+            response = self.client.put(
+                self.endpoint,
+                json=self.payload,
+                cookies={"session-token": self.session_token},
+            )
+            after_ts = dt.datetime.now(dt.UTC).timestamp()
+            self.assertEqual(response.status_code, 201)
+
+            current_st = SessionTokenRepo().get_session_token(self.session_token)
+            self.assertIsNone(current_st.session.revoke_timestamp)
+            self.assertIsNone(current_st.revoke_timestamp)
+
+            for st_raw, rt_raw in ((other_st_1, other_rt_1), (other_st_2, other_rt_2)):
+                st = SessionTokenRepo().get_session_token(st_raw)
+                rt = db.session.query(RefreshTokenModel).filter_by(
+                    hashed_token=sha256(rt_raw.encode()).hexdigest()
+                ).one()
+
+                self.assertIsNotNone(st.session.revoke_timestamp)
+                self.assertGreaterEqual(float(st.session.revoke_timestamp), before_ts)
+                self.assertLessEqual(float(st.session.revoke_timestamp), after_ts)
+                self.assertIsNotNone(st.revoke_timestamp)
+                self.assertIsNotNone(rt.revoke_timestamp)
+
+                self.client.cookies.clear()
+                whoami_resp = self.client.get(
+                    "/api/v1/whoami",
+                    cookies={"session-token": st_raw},
+                )
+                self.assertEqual(whoami_resp.status_code, 403)
+
+                refresh_resp = self.client.put(
+                    "/api/v1/auth/refresh",
+                    cookies={"session-token": st_raw, "refresh-token": rt_raw},
+                )
+                self.assertIn(refresh_resp.status_code, (401, 403))
+
+    def test_update_vault_with_bearer_token_revokes_other_sessions_and_keeps_current(self):
+        with self.flask_application.app.app_context():
+            user = db.session.query(User).filter_by(id=self.user_id).one()
+            other_token, _ = utils.generate_new_session(user=user, ip_address=None)
+
+            response = self.client.put(
+                self.endpoint,
+                json=self.payload,
+                headers={"Authorization": f"Bearer {self.session_token}"},
+            )
+            self.assertEqual(response.status_code, 201)
+
+            current_resp = self.client.get(
+                "/api/v1/whoami",
+                headers={"Authorization": f"Bearer {self.session_token}"},
+            )
+            self.assertEqual(current_resp.status_code, 200)
+
+            other_resp = self.client.get(
+                "/api/v1/whoami",
+                headers={"Authorization": f"Bearer {other_token}"},
+            )
+            self.assertEqual(other_resp.status_code, 403)
+
+    def test_update_vault_revokes_sibling_tokens_in_current_session(self):
+        with self.flask_application.app.app_context():
+            st_repo = SessionTokenRepo()
+            current_st = st_repo.get_session_token(self.session_token)
+            sibling_st_id, sibling_st_raw = st_repo.generate_session_token(
+                self.user_id, session=current_st.session
+            )
+            sibling_rt_raw = refresh_token_helper.generate_refresh_token(
+                self.user_id, sibling_st_id, session=current_st.session
+            )
+
+            response = self.client.put(
+                self.endpoint,
+                json=self.payload,
+                cookies={"session-token": self.session_token},
+            )
+            self.assertEqual(response.status_code, 201)
+
+            db.session.expire_all()
+            current_st = st_repo.get_session_token(self.session_token)
+            sibling_st = st_repo.get_session_token(sibling_st_raw)
+            current_rt = db.session.query(RefreshTokenModel).filter_by(
+                hashed_token=sha256(self.refresh_token.encode()).hexdigest()
+            ).one()
+            sibling_rt = db.session.query(RefreshTokenModel).filter_by(
+                hashed_token=sha256(sibling_rt_raw.encode()).hexdigest()
+            ).one()
+
+            self.assertIsNone(current_st.session.revoke_timestamp)
+            self.assertIsNone(current_st.revoke_timestamp)
+            self.assertIsNone(current_rt.revoke_timestamp)
+            self.assertIsNotNone(sibling_st.revoke_timestamp)
+            self.assertIsNotNone(sibling_rt.revoke_timestamp)
+
+            self.client.cookies.clear()
+            sibling_whoami = self.client.get(
+                "/api/v1/whoami",
+                cookies={"session-token": sibling_st_raw},
+            )
+            self.assertEqual(sibling_whoami.status_code, 403)
+
+    def test_update_vault_preserves_existing_revoke_timestamps(self):
+        with self.flask_application.app.app_context():
+            user = db.session.query(User).filter_by(id=self.user_id).one()
+            old_st_raw, old_rt_raw = utils.generate_new_session(user=user, ip_address=None)
+
+            original_ts = "1700000000.0"
+            old_st = SessionTokenRepo().get_session_token(old_st_raw)
+            old_rt = db.session.query(RefreshTokenModel).filter_by(
+                hashed_token=sha256(old_rt_raw.encode()).hexdigest()
+            ).one()
+            old_st.session.revoke_timestamp = original_ts
+            old_st.revoke_timestamp = original_ts
+            old_rt.revoke_timestamp = original_ts
+            db.session.commit()
+
+            response = self.client.put(
+                self.endpoint,
+                json=self.payload,
+                cookies={"session-token": self.session_token},
+            )
+            self.assertEqual(response.status_code, 201)
+
+            db.session.expire_all()
+            old_st = SessionTokenRepo().get_session_token(old_st_raw)
+            old_rt = db.session.query(RefreshTokenModel).filter_by(
+                hashed_token=sha256(old_rt_raw.encode()).hexdigest()
+            ).one()
+            self.assertEqual(str(old_st.session.revoke_timestamp), original_ts)
+            self.assertEqual(str(old_st.revoke_timestamp), original_ts)
+            self.assertEqual(str(old_rt.revoke_timestamp), original_ts)
+
+    def test_update_vault_does_not_revoke_other_users_sessions(self):
+        with self.flask_application.app.app_context():
+            other_user = db.session.query(User).filter_by(id=self.other_user_id).one()
+            other_user_st_raw, other_user_rt_raw = utils.generate_new_session(
+                user=other_user, ip_address="9.9.9.9"
+            )
+
+            response = self.client.put(
+                self.endpoint,
+                json=self.payload,
+                cookies={"session-token": self.session_token},
+            )
+            self.assertEqual(response.status_code, 201)
+
+            other_user_st = SessionTokenRepo().get_session_token(other_user_st_raw)
+            other_user_rt = db.session.query(RefreshTokenModel).filter_by(
+                hashed_token=sha256(other_user_rt_raw.encode()).hexdigest()
+            ).one()
+            self.assertIsNone(other_user_st.session.revoke_timestamp)
+            self.assertIsNone(other_user_st.revoke_timestamp)
+            self.assertIsNone(other_user_rt.revoke_timestamp)
+
+            self.client.cookies.clear()
+            whoami_resp = self.client.get(
+                "/api/v1/whoami",
+                cookies={"session-token": other_user_st_raw},
+            )
+            self.assertEqual(whoami_resp.status_code, 200)
+
+    def test_update_vault_failure_does_not_revoke_any_sessions(self):
+        with self.flask_application.app.app_context():
+            user = db.session.query(User).filter_by(id=self.user_id).one()
+            second_st_raw, second_rt_raw = utils.generate_new_session(user=user, ip_address=None)
+
+            bad_passphrase_payload = {**self.payload, "old_passphrase": "wrong"}
+            resp_403 = self.client.put(
+                self.endpoint,
+                json=bad_passphrase_payload,
+                cookies={"session-token": self.session_token},
+            )
+            self.assertEqual(resp_403.status_code, 403)
+
+            missing_field_payload = {**self.payload, "new_passphrase": ""}
+            resp_400 = self.client.put(
+                self.endpoint,
+                json=missing_field_payload,
+                cookies={"session-token": self.session_token},
+            )
+            self.assertEqual(resp_400.status_code, 400)
+
+            for st_raw, rt_raw in (
+                (self.session_token, self.refresh_token),
+                (second_st_raw, second_rt_raw),
+            ):
+                st = SessionTokenRepo().get_session_token(st_raw)
+                rt = db.session.query(RefreshTokenModel).filter_by(
+                    hashed_token=sha256(rt_raw.encode()).hexdigest()
+                ).one()
+                self.assertIsNone(st.session.revoke_timestamp)
+                self.assertIsNone(st.revoke_timestamp)
+                self.assertIsNone(rt.revoke_timestamp)
     
