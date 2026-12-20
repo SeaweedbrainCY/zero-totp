@@ -704,60 +704,6 @@ jobs:
           trivy image --exit-code 1 --severity CRITICAL,HIGH --ignorefile ./.trivyignore.yaml --show-suppressed --no-progress --ignore-unfixed ghcr.io/${{ secrets.USERNAME_GITHUB }}/zero-totp-rescue:$current_version
 
 
-  deploy-production-sw:
-    if: needs.setup.outputs.is_prod == 'true'
-    needs:
-      [
-        e2e-tests,
-        api-docker-security-scan,
-        frontend-docker-security-scan,
-        setup,
-      ]
-    name: Deploy on production server (SW)
-    environment:
-      name: Production (SW)
-      url: https://sw.zero-totp.com
-    runs-on: ubuntu-latest
-    steps:
-      - name: SW deployment
-        run: curl  -f ${{ secrets.WEBHOOK_URL_SW }}
-
-  deploy-production-ca:
-    if: needs.setup.outputs.is_prod == 'true'
-    needs:
-      [
-        e2e-tests,
-        api-docker-security-scan,
-        frontend-docker-security-scan,
-        setup,
-      ]
-    name: Deploy on production server (CANADA)
-    environment:
-      name: Production (CANADA)
-      url: https://ca.zero-totp.com
-    runs-on: ubuntu-latest
-    steps:
-      - name: CA deployment
-        run: curl -f ${{ secrets.WEBHOOK_URL_CA }}
-
-  deploy-production-themis:
-    if: needs.setup.outputs.is_prod == 'true'
-    needs:
-      [
-        e2e-tests,
-        api-docker-security-scan,
-        frontend-docker-security-scan,
-        setup,
-      ]
-    name: Deploy on production server (THEMIS)
-    environment:
-      name: Production (THEMIS)
-      url: https://themis.zero-totp.com
-    runs-on: ubuntu-latest
-    steps:
-      - name: TH deployment
-        run: curl -f ${{ secrets.WEBHOOK_URL_TH }}
-
   deploy-production-rescue:
     if: needs.setup.outputs.is_prod == 'true'
     needs:
