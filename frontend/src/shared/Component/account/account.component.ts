@@ -15,7 +15,7 @@ import { VaultService } from '../../Services/VaultService/vault.service';
 import { TrailingSlashPathLocationStrategy, NgClass } from '@angular/common';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { FormsModule } from '@angular/forms';
-
+import { firstValueFrom } from 'rxjs';
 
 type LoadingButtons = {
   email: WritableSignal<boolean>;
@@ -78,7 +78,8 @@ export class AccountComponent implements OnInit {
   current_email = signal("Loading your current email ...");
   current_username = signal("Loading your current username ...");
   notification_message: WritableSignal<string | undefined> = signal(undefined);
-
+  revokeAllSessionsConfirmModalActive = signal(false)
+  isRevokingSession = signal(false)
 
 
   constructor(
@@ -406,17 +407,19 @@ export class AccountComponent implements OnInit {
                               this.backup().then(_ => {
                                 this.stepsDone.update(steps => [...steps, "backup"])
                                 this.toast.success(this.translate.instant("account.passphrase.popup.updating.success"));
-                                this.router.navigate(["/login"], { relativeTo: this.route.root });
+                                this.userService.clear()
+                                this.router.navigate(["/logout"], { relativeTo: this.route.root });
                               }, error => {
                                 this.updateAbortedWithSuccess('#8 Backup of your vault on Google drive. Reason : ' + error)
-                                this.router.navigate(["/login"], { relativeTo: this.route.root });
+                                this.userService.clear()
+                                this.router.navigate(["/logout"], { relativeTo: this.route.root });
                               });
                             }
                             this.toast.success(this.translate.instant("account.passphrase.popup.updating.success"));
-                            this.router.navigate(["/login"], { relativeTo: this.route.root });
+                            this.router.navigate(["/logout"], { relativeTo: this.route.root });
                           }, error => {
                             this.updateAbortedWithSuccess('#7 Deletion of your all google drive backup. Reason : ' + error)
-                            this.router.navigate(["/login"], { relativeTo: this.route.root });
+                            this.router.navigate(["/logout"], { relativeTo: this.route.root });
                           });
                         } else {
                           if (this.isGoogleDriveBackupEnabled()) {
@@ -424,14 +427,14 @@ export class AccountComponent implements OnInit {
 
                               this.stepsDone.update(steps => [...steps, "backup"])
                               this.toast.success(this.translate.instant("account.passphrase.popup.updating.success"));
-                              this.router.navigate(["/login"], { relativeTo: this.route.root });
+                              this.router.navigate(["/logout"], { relativeTo: this.route.root });
                             }, error => {
                               this.updateAbortedWithSuccess('#8 Backup of your vault on Google drive. . Reason : ' + error.message)
-                              this.router.navigate(["/login"], { relativeTo: this.route.root });
+                              this.router.navigate(["/logout"], { relativeTo: this.route.root });
                             });
                           } else {
                             this.toast.success(this.translate.instant("account.passphrase.popup.updating.success"));
-                            this.router.navigate(["/login"], { relativeTo: this.route.root });
+                            this.router.navigate(["/logout"], { relativeTo: this.route.root });
                           }
                         }
                       }, error => {
@@ -708,6 +711,23 @@ export class AccountComponent implements OnInit {
     if (!this.buttonLoading.passphrase()) {
       this.isPassphraseModalActive.update(isPassphraseModalActive => !isPassphraseModalActive);
     }
+  }
+
+  clickRevokeAllSession() {
+    this.isRevokingSession.set(true)
+    this.revokeAllSessions().then(() => {
+      this.toast.success(this.translate.instant("account.security.popup.revokeAllSessions.success"));
+      this.userService.clear()
+      this.router.navigate(["/login"], { relativeTo: this.route.root });
+    }).catch(() => {
+      this.toast.error(this.translate.instant("account.security.popup.revokeAllSessions.error"))
+    }).finally(() => {
+      this.isRevokingSession.set(false)
+    })
+  }
+
+  async revokeAllSessions(){
+    return firstValueFrom(this.http.put(this.apiService.baseURL + "/api/v1/user/sessions/invalidate-all", {}, { withCredentials: true, observe: 'response' },))
   }
 
 }

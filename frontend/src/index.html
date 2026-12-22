@@ -21,6 +21,163 @@
   <meta name="theme-color" content="#1976d2">
 </head>
 
+<!-- loading screen only -->
+<style>
+
+#loading-screen {
+    min-height: 100vh;
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    gap: 2.5rem;
+    border-radius: 12px;
+    background-color: hsl(221, 14%, 21%);
+    color: #fff;
+}
+
+.loading-body {
+    flex: 1 0 auto;
+    display: flex;
+    align-items: center;
+    padding: 3rem 1.5rem;
+}
+
+.logo-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+}
+
+.logo-img {
+    width: 220px;
+    opacity: 0;
+    animation: logo-fadein 0.6s ease forwards;
+}
+
+@keyframes logo-fadein {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.progress-bar-track {
+    width: 220px;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 99px;
+    overflow: hidden;
+    position: relative;
+}
+
+.progress-bar-fill {
+    position: absolute;
+    left: -60%;
+    top: 0;
+    height: 100%;
+    width: 60%;
+    border-radius: 99px;
+    background: linear-gradient(90deg, transparent, #5AA9E6, #a2c2da, #87b8de, transparent);
+    animation: shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes shimmer {
+    0% {
+        left: -60%;
+    }
+
+    100% {
+        left: 120%;
+    }
+}
+
+.loading-label {
+    font-family: system-ui, sans-serif;
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.25);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-top: -1rem;
+}
+
+
+#debug {
+    --rescue-delay: 5s;
+    flex-shrink: 0;
+    padding-bottom: calc(1.5rem + env(safe-area-inset-bottom));
+    text-align: center;
+    font-family: system-ui, sans-serif;
+    font-size: 13px;
+    color: hsl(221, 14%, 71%);
+    opacity: 0;
+    visibility: hidden;
+    animation: rescue-show 0.6s ease var(--rescue-delay) forwards;
+}
+
+@keyframes rescue-show {
+    to {
+        opacity: 1;
+        visibility: visible;
+    }
+}
+
+#debug p {
+    margin: 0;
+}
+
+#debug .rescue-title {
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+}
+
+#debug a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5em;
+    padding: 0.5em 1em;
+    font-size: 0.75rem;
+    color: #5AA9E6;
+    text-decoration: none;
+}
+
+#debug a:hover {
+    text-decoration: underline;
+}
+
+#debug svg {
+    width: 1.25em;
+    height: 1.25em;
+    flex-shrink: 0;
+    fill: currentColor;
+}
+
+@media (max-width: 768px) {
+    #debug {
+        padding-bottom: calc(4rem + env(safe-area-inset-bottom));
+    }
+}
+
+.noscript-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    overflow-y: auto;
+    background-color: #fff;
+}
+
+</style>
+
+<script>
+</script>
+
 
 <body>
   <div id="static_links">
@@ -36,8 +193,42 @@
       <img src="assets/plus-solid.svg" alt="Add a TOTP code">
     </a>
   </div>
+  <!--No bulma, no external js or external css. Needs to stay minimal.
+      Removed by AppComponent once the app is loaded; stays visible if Angular fails. -->
+  <div id="loading-screen">
+      <div class="loading-body">
+          <div class="logo-container">
+              <img class="logo-img" src="https://zero-totp.com/assets/logo_zero_totp_light.png" alt="Zero-TOTP" />
+              <div class="progress-bar-track">
+                  <div class="progress-bar-fill"></div>
+              </div>
+              <p class="loading-label">Loading</p>
+          </div>
+      </div>
+      <div id="debug">
+          <p class="rescue-title">Zero-TOTP is taking longer than usual to load</p>
+          <p>
+            <a href="https://status.zero-totp.com" target="_blank" rel="noopener">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" aria-hidden="true"><!--!Font Awesome Free v7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M320 160C229.1 160 146.8 196 86.3 254.6C73.6 266.9 53.3 266.6 41.1 253.9C28.9 241.2 29.1 220.9 41.8 208.7C113.7 138.9 211.9 96 320 96C428.1 96 526.3 138.9 598.3 208.7C611 221 611.3 241.3 599 253.9C586.7 266.5 566.4 266.9 553.8 254.6C493.2 196 410.9 160 320 160zM272 496C272 469.5 293.5 448 320 448C346.5 448 368 469.5 368 496C368 522.5 346.5 544 320 544C293.5 544 272 522.5 272 496zM200 390.2C188.3 403.5 168.1 404.7 154.8 393C141.5 381.3 140.3 361.1 152 347.8C193 301.4 253.1 272 320 272C386.9 272 447 301.4 488 347.8C499.7 361.1 498.4 381.3 485.2 393C472 404.7 451.7 403.4 440 390.2C410.6 356.9 367.8 336 320 336C272.2 336 229.4 356.9 200 390.2z"/></svg>
+            <span>Check the service status</span></a>
+          </p>
+          <p>
+            <a href="https://rescue.zero-totp.com" target="_blank" rel="noopener">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 640" aria-hidden="true"><!--!Font Awesome Free v7.3.1 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright 2026 Fonticons, Inc.--><path d="M96 96C60.7 96 32 124.7 32 160L32 448C32 483.3 60.7 512 96 512L99.3 512C109.7 548.9 143.7 576 184 576C224.3 576 258.2 548.9 268.7 512L371.3 512C381.7 548.9 415.7 576 456 576C496.3 576 530.2 548.9 540.7 512L544 512C579.3 512 608 483.3 608 448L608 301.3C608 284.3 601.3 268 589.3 256L544 210.7C532 198.7 515.7 192 498.7 192L448 192L448 160C448 124.7 419.3 96 384 96L96 96zM544 301.3L544 352L448 352L448 256L498.7 256L544 301.3zM184 448C206.1 448 224 465.9 224 488C224 510.1 206.1 528 184 528C161.9 528 144 510.1 144 488C144 465.9 161.9 448 184 448zM416 488C416 465.9 433.9 448 456 448C478.1 448 496 465.9 496 488C496 510.1 478.1 528 456 528C433.9 528 416 510.1 416 488zM208 200C208 191.2 215.2 184 224 184L256 184C264.8 184 272 191.2 272 200L272 240L312 240C320.8 240 328 247.2 328 256L328 288C328 296.8 320.8 304 312 304L272 304L272 344C272 352.8 264.8 360 256 360L224 360C215.2 360 208 352.8 208 344L208 304L168 304C159.2 304 152 296.8 152 288L152 256C152 247.2 159.2 240 168 240L208 240L208 200z"/></svg>
+            <span>Open a vault backup with rescue.zero-totp.com</span></a>
+          </p>
+          <p>
+            <a href="https://github.com/seaweedbrainCY/zero-totp/issues/new?template=bug_report.md" target="_blank" rel="noopener">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" aria-hidden="true"><!--!Font Awesome Free 6 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free Copyright Fonticons, Inc.--><path d="M256 0c53 0 96 43 96 96v3.6c0 15.7-12.7 28.4-28.4 28.4H188.4c-15.7 0-28.4-12.7-28.4-28.4V96c0-53 43-96 96-96zM41.4 105.4c12.5-12.5 32.8-12.5 45.3 0l64 64c.7 .7 1.3 1.4 1.9 2.1c14.2-7.3 30.4-11.4 47.5-11.4H312c17.1 0 33.2 4.1 47.5 11.4c.6-.7 1.2-1.4 1.9-2.1l64-64c12.5-12.5 32.8-12.5 45.3 0s12.5 32.8 0 45.3l-64 64c-.7 .7-1.4 1.3-2.1 1.9c6.2 12 10.1 25.3 11.1 39.5H480c17.7 0 32 14.3 32 32s-14.3 32-32 32H416c0 24.6-5.5 47.8-15.4 68.6c2.2 1.3 4.2 2.9 6 4.8l64 64c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0l-63.1-63.1c-24.5 21.8-55.8 36.2-90.3 39.6V240c0-8.8-7.2-16-16-16s-16 7.2-16 16V479.2c-34.5-3.4-65.8-17.8-90.3-39.6L86.6 502.6c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3l64-64c1.9-1.9 3.9-3.4 6-4.8C101.5 367.8 96 344.6 96 320H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H96.3c1.1-14.1 5-27.5 11.1-39.5c-.7-.6-1.4-1.2-2.1-1.9l-64-64c-12.5-12.5-12.5-32.8 0-45.3z"/></svg>
+            <span>Report a bug on GitHub</span></a>
+          </p>
+      </div>
+  </div>
+  <app>
+    <app-root></app-root>
+  </app>
   <noscript>
-    <section class="hero  is-halfheight " style="min-height: 70vh;">
+    <section class="hero is-halfheight noscript-overlay" style="min-height: 70vh;">
       <article class="hero hero-body is-flex is-justify-content-center is-flex-direction-column">
         <div class="box">
           <p class="has-text-centered">
@@ -79,9 +270,6 @@
       </article>
     </section>
   </noscript>
-  <app>
-    <app-root></app-root>
-  </app>
 
 </body>
 

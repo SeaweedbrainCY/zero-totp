@@ -58,6 +58,9 @@
               ],
               "outputHashing": "all",
               "serviceWorker": "ngsw-config.json",
+              "security": {
+                "autoCsp": true
+              },
               "optimization": {
                 "scripts": true,
                 "styles": {
@@ -163,6 +166,9 @@
                 }
               ],
               "outputHashing": "all",
+              "security": {
+                "autoCsp": true
+              },
               "optimization": {
                 "scripts": true,
                 "styles": {

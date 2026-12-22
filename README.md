@@ -1,4 +1,11 @@
 # Zero-TOTP
+
+> [!important]
+> 
+> We're monitoring the cryptographic situation closely.
+> 
+> Read our latest [blog post about Zero-TOTP and the Post-Quantum Push: Where We Stand](https://docs.zero-totp.com/blog/zero-totp-and-quantum-computers/)
+
 <p align="center">
     <img src="https://img.shields.io/uptimerobot/status/m794827592-25c510a0c14f34a3812711a9%20?label=Frontend&link=zero-totp.com"/>
     <img src="https://img.shields.io/uptimerobot/ratio/m794827592-25c510a0c14f34a3812711a9?label=Frontend%20uptime%20(30d)">
