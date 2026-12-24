@@ -1,12 +1,13 @@
 import { Injectable, WritableSignal, signal } from '@angular/core';
 import { LocalVaultV1Service } from '../upload-vault/LocalVaultv1Service.service';
-import { HttpClient } from '@angular/common/http';
-import { ApiService } from '../../../apps/zero-totp/services/API/api.service';
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { ApiService } from '../API/api.service';
 
 import { Crypto } from '../../Crypto/crypto';
 import { TranslateService } from '@ngx-translate/core';
 import { Buffer } from 'buffer';
 import { TOTPEntry } from 'src/shared/models/totp-entry';
+import { firstValueFrom } from 'rxjs';
 
 
 export interface getZKEKeyResult {
@@ -16,7 +17,15 @@ export interface getZKEKeyResult {
 
 
 export enum CommonError {
-  UserNeedToLoginAgain = "Please login again."
+  UserNeedToLoginAgain = "Please login again.",
+  UnknownServerResponse = "Unknown Server Response"
+}
+
+export interface LoginResult {
+  successful: boolean;
+  isUserVerified: boolean;
+  sessionToken: string | undefined;
+  refreshToken: string | undefined;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -260,12 +269,9 @@ export class UserService {
   // During login phase, the user's password is pre-hashed before being sent in the login request.
   // This pre-hash rely on a salt returned by the API.
   // Promise the user's hashed passphrase or reject with an error. Error can be a CommonError or a generic textual error.
-  getUserPreHashedPassphrase(passphrase: string): Promise<string> {
+  getUserPreHashedPassphrase(passphrase: string, userEmail: string): Promise<string> {
     return new Promise<string>((resolve, reject) => {
-      if (this.email() == null) {
-        reject(CommonError.UserNeedToLoginAgain)
-      }
-      this.http.get("/api/v1/login/specs?username=" + encodeURIComponent(this.email()!), { withCredentials: true, observe: 'response' }).subscribe({
+      this.http.get("/api/v1/login/specs?username=" + encodeURIComponent(userEmail), { withCredentials: true, observe: 'response' }).subscribe({
         next: (response) => {
           try {
             const data = JSON.parse(JSON.stringify(response.body))
@@ -286,18 +292,86 @@ export class UserService {
           }
         }, error: error => {
           if (error.status == 429) {
-            reject()
-            const ban_time = error.error.ban_time || "few";
+            const ban_time = error.error?.ban_time || "few";
             this.translate.get("login.errors.rate_limited", { time: String(ban_time) }).subscribe((translation) => {
               reject(translation)
             });
           } else {
-            this.translate.get("login.errors.no_connection").subscribe((translation) => {
-              reject(error)
-            });
+            // Surface the API's own error message (e.g. {"message": "Bad request"} on a 400) when available
+            const serverMessage = error.error?.message ?? error.error?.detail
+            if (serverMessage) {
+              reject(serverMessage)
+            } else {
+              this.translate.get("login.errors.no_connection").subscribe((translation) => {
+                reject(translation)
+              });
+            }
           }
         }
       });
     })
+  }
+
+  // Login the user
+  // Returns if the user
+  public async login(userEmail: string, passphrase: string):Promise<LoginResult> {
+    const hashedPassphrase = await this.getUserPreHashedPassphrase(passphrase, userEmail) // throws
+    const data = {
+      email: userEmail,
+      password: hashedPassphrase
+    }
+    try {
+      const response = await firstValueFrom(this.http.post<{ id: number | undefined, isVerified: boolean, username: string | undefined, derivedKeySalt: string | undefined, role: string | undefined, isGoogleDriveSync: boolean | undefined, session_token: string | undefined, refresh_token: string | undefined }>(this.apiService.baseURL + "/api/v1/login", data, { withCredentials: true, observe: 'response' }))
+        try {
+          this.id.set(response.body!.id!);
+          this.email.set(userEmail);
+          this.isEmailVerified.set(response.body!.isVerified);
+          if (!response.body!.isVerified) {
+            const result:LoginResult = {
+              successful: true,
+              isUserVerified: false,
+              refreshToken: response.body!.refresh_token,
+              sessionToken: response.body!.session_token
+            }
+            return result
+          }
+
+          this.derivedKeySalt.set(response.body!.derivedKeySalt!);
+
+
+          this.googleDriveSync.set(response.body!.isGoogleDriveSync!);
+          const derivedKey = await this.derivePassphrase(this.derivedKeySalt()!, passphrase)
+          const getZKEResult = await this.getUserZKEKey(passphrase)
+          this.zke_key.set(getZKEResult.zkeKey)
+          this.derivedKeySalt.set(getZKEResult.derivedKeySalt)
+          const result:LoginResult = {
+            successful: true,
+            isUserVerified: true,
+            refreshToken: response.body!.refresh_token,
+            sessionToken: response.body!.session_token
+          }
+          return result
+        } catch (e) {
+          console.log(e);
+          throw new Error(CommonError.UnknownServerResponse)
+        }
+
+      } catch (error) {
+      console.log(error);
+      if (!(error instanceof HttpErrorResponse)) {
+        throw new Error(this.translate.instant("generic_errors.error"));
+      }
+        console.log(error)
+        if (error.status == 429) {
+          const ban_time = error.error.ban_time || "few";
+          throw new Error(this.translate.instant("login.errors.rate_limited", { time: String(ban_time) }))
+        } else if (error.error.message == "blocked") {
+          throw new Error(this.translate.instant("login.errors.account_blocked"))
+        } else if (error.error.message == "generic_errors.invalid_creds") {
+          throw new Error(this.translate.instant(error.error.message))
+        } else {
+          throw new Error(this.translate.instant("generic_errors.error"));
+        }
+      }
   }
 }

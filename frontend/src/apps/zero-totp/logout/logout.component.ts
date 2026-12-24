@@ -3,11 +3,9 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { UserService } from '../../../shared/Services/User/user.service';
 import { HttpClient } from '@angular/common/http';
 import { faCircleNotch } from '@fortawesome/free-solid-svg-icons';
-import { ApiService } from '../services/API/api.service';
+import { ApiService } from 'src/shared/Services/API/api.service';
 import { environment } from 'src/environments/environment';
 import { AuthServiceService } from '../services/AuthService/auth-service.service';
-import { ProtectedKeychainStorageService } from '../services/Capacitor/ProtectedKeychainStorage/protected-keychain-storage.service';
-import { CapacitorPersistentStorageService } from '../services/Capacitor/persistentStorage/capacitor-persistent-storage.service';
 import { firstValueFrom } from 'rxjs';
 import { FaIconComponent } from '@fortawesome/angular-fontawesome';
 import { TranslatePipe } from '@ngx-translate/core';
@@ -27,8 +25,8 @@ export class LogoutComponent implements OnInit {
     private http: HttpClient,
     private apiService: ApiService,
     private authService: AuthServiceService,
-    private protectedKeychainStorage: ProtectedKeychainStorageService,
-    private persistentStorage: CapacitorPersistentStorageService
+    // mobile-specific private protectedKeychainStorage: ProtectedKeychainStorageService,
+    // mobile-specific private persistentStorage: CapacitorPersistentStorageService
   ) { }
 
   ngOnInit(): void {
@@ -57,11 +55,11 @@ export class LogoutComponent implements OnInit {
   }
 
   async cleanLocalAndMemoryStorage() {
-    if (environment.isMobileApp) {
+    /* mobile-specific if (environment.isMobileApp) {
       await this.persistentStorage.deleteBiometricProtectionPreference(this.userService.id()!)
       await this.authService.clearToken()
       await this.protectedKeychainStorage.deleteZKEKey()
-    }
+      }*/
     this.userService.clear();
   }
 

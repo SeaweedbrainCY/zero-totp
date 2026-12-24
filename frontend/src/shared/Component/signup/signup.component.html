@@ -1,0 +1,197 @@
+<section class="hero  is-halfheight mr-6 mb-6 ml-6 pb-6" style="min-height: 70vh;">
+  @if (!signup_enabled()) {
+  <div class="hero-body is-flex is-flex-direction-column is-justify-content-space-around	is-fullheight">
+
+    <article class="message is-warning">
+      <div class="message-header">
+        <p><fa-icon [icon]="faDoorClosed" class="mr-2"></fa-icon> Signup is disabled </p>
+      </div>
+      <div class="message-body">
+        The owner of this instance has disabled signup. You need to contact them to re-enable signup. <br><br>
+
+        To use Zero-TOTP, you can also use the official instance <a href="https://zero-totp.com/signup"
+          target="_blank">zero-totp.com <fa-icon [icon]="faArrowUpRightFromSquare"></fa-icon> </a>.<br>
+      </div>
+    </article>
+
+  </div>
+  }
+  @if (signup_enabled()) {
+  <div class="hero-body is-flex is-flex-direction-column is-justify-content-space-around	is-fullheight">
+    <div class="has-text-centered	is-full is-flex is-justify-content-center">
+      <p><span class="title is-1 is-full has-text-centered has-text-info has-text-weight-bold">
+          {{ 'signup.welcome' | translate }}</span><br />
+
+        <span class="has-text-weight-bold has-text-grey">{{ 'signup.subtitle' | translate }}</span>
+
+      </p>
+    </div>
+    <div class="has-text-centered	is-full is-flex is-flex-direction-column is-justify-content-center">
+      <div class="has-text-centered columns p-5">
+      </div>
+      <div class="field is-full is-flex is-justify-content-center has-addons ">
+        <p class="control has-icons-left" style="min-width: 30vw;">
+          <input class="input" type="text" placeholder="{{ 'username' | translate }}" name="username"
+            [ngModel]="username()" (ngModelChange)="username.set($event)" (keyup)="checkUsername()"
+            [ngClass]="{'is-danger' : usernameErrorMessage() != ''}" />
+          @if (usernameErrorMessage() != '') {
+          <span class="help has-text-left is-danger">{{usernameErrorMessage()}}</span>
+          }
+          <span class="icon is-small is-left">
+            <fa-icon [icon]="faUser"></fa-icon>
+          </span>
+        </p>
+        <p class="control">
+          <a class="button" (click)="checkUsername()">
+            @if (usernameErrorMessage() == '') {
+            <fa-icon [icon]="faCheck"></fa-icon>
+            }
+            @if (usernameErrorMessage() != '') {
+            <fa-icon [icon]="faXmark"></fa-icon>
+            }
+          </a>
+        </p>
+
+      </div>
+      <div class="field is-full is-flex is-justify-content-center has-addons">
+        <p class="control has-icons-left" style="min-width: 30vw;">
+          <input class="input" type="email" placeholder="{{ 'email' | translate }}" name="email" [ngModel]="email()"
+            (ngModelChange)="email.set($event)" (keyup)="checkEmail()"
+            [ngClass]="{'is-danger' : emailErrorMessage() != ''}" />
+          @if (emailErrorMessage() != '') {
+          <span class="help has-text-left is-danger">{{emailErrorMessage()}}</span>
+          }
+          <span class="icon is-small is-left">
+            <fa-icon [icon]="faEnvelope"></fa-icon>
+          </span>
+        </p>
+        <p class="control">
+          <a class="button" (click)="checkEmail()">
+            @if (emailErrorMessage() == '') {
+            <fa-icon [icon]="faCheck"></fa-icon>
+            }
+            @if (emailErrorMessage() != '') {
+            <fa-icon [icon]="faXmark"></fa-icon>
+            }
+          </a>
+        </p>
+      </div>
+      <div class="field is-full is-flex is-justify-content-center has-addons">
+        <p class="control has-icons-left" style="min-width: 30vw;">
+          <input class="input" type="{{isPasswordVisible() ? 'text' : 'password'}}"
+            placeholder="{{ 'passphrase' | translate }}" name="password" [ngModel]="password()"
+            (ngModelChange)="password.set($event)" (keyup)="checkPassword()"
+            [ngClass]="{'is-danger' : passwordErrorMessage().length > 1}">
+          @if (passwordErrorMessage().length > 1) {
+          <span class="help has-text-left is-danger">
+            @for (error of passwordErrorMessage(); track error) {
+            @if (error != '') {
+            <span>{{error}}<br></span>
+            }
+            }
+          </span>
+          }
+          <span class="icon is-small is-left">
+            <fa-icon [icon]="faKey"></fa-icon>
+          </span>
+        </p>
+        <p class="control">
+          <a class="button" (click)="isPasswordVisible.update(v => !v)">
+            @if (isPasswordVisible()) {
+            <fa-icon [icon]="faEyeSlash" size="sm"></fa-icon>
+            }
+            @if (!isPasswordVisible()) {
+            <fa-icon [icon]="faEye" size="sm"></fa-icon>
+            }
+          </a>
+        </p>
+      </div>
+      <div class="field is-full is-flex is-justify-content-center has-addons">
+        <p class="control has-icons-left " style="min-width: 30vw;">
+          <input class="input" type="{{isConfirmPasswordVisible() ? 'text' : 'password'}}"
+            placeholder="{{ 'signup.passphrase.confirmation' | translate }}" name="confirmPassword"
+            [ngModel]="confirmPassword()" (ngModelChange)="confirmPassword.set($event)"
+            [ngClass]="{'is-danger' : passwordErrorMessage().length > 1}" (keyup)="checkPassword()">
+          <span class="icon is-small is-left">
+            <fa-icon [icon]="faKey"></fa-icon>
+          </span>
+        </p>
+        <p class="control">
+          <a class="button" (click)="isConfirmPasswordVisible.update(v => !v)">
+            @if (isConfirmPasswordVisible()) {
+            <fa-icon [icon]="faEyeSlash" size="sm"></fa-icon>
+            }
+            @if (!isConfirmPasswordVisible()) {
+            <fa-icon [icon]="faEye" size="sm"></fa-icon>
+            }
+          </a>
+        </p>
+      </div>
+      <div class="field">
+        <div class="control">
+          <label class="checkbox">
+            <input type="checkbox" name="terms" [ngModel]="terms()" (ngModelChange)="terms.set($event)">
+            {{ 'signup.checkbox.privacy_policy' | translate }} <a href="/privacy" target="_blank"
+              rel="noopener noreferrer">{{'privacy_policy' | translate}}</a>
+          </label>
+        </div>
+      </div>
+      <div
+        class="has-text-centered mt-4 mb-4 is-flex is-justify-content-center is-align-items-center is-flex-wrap-wrap">
+          <ng-content></ng-content>
+      </div>
+    </div>
+    <div class="has-text-centered	">
+
+      <div class="field">
+        <div class="control">
+          <button class="button is-info is-medium mt-6" (click)="openModal()" data-target="confirmation"
+            [ngClass]="{'is-loading': isLoading()}"
+            [disabled]="isLoading() || emailErrorMessage() != '' || passwordErrorMessage().length > 1 || usernameErrorMessage() != '' || !terms()">{{
+            'signup.button.start' | translate }}
+          </button>
+
+          <div id="confirmation" class="modal modal-fx-fadeInScale" [ngClass]="{'is-active': isModalActive()}">
+            <div class="modal-background" (click)="closeModal()"></div>
+            <div class="modal-content">
+              <header class="modal-card-head">
+                <h1 class="is-size-2 has-text-success">{{ 'signup.popup.title' | translate }}</h1>
+              </header>
+              <section class="modal-card-body">
+                <div class="mt-2 has-text-left">
+                  <p>
+                    {{ 'signup.popup.subtitle.part1' | translate }} <strong>{{ 'signup.popup.subtitle.strong' |
+                      translate }}</strong></p><br>
+                  {{ 'signup.popup.subititle.part2' | translate }}<br><br>
+                  <p class="has-text-weight-bold has-text-success">
+                    {{ 'signup.popup.subititle.part3' | translate }}</p>
+                  <ul class="has-text-success">
+                    <li>
+                      🔐 <span class="has-text-weight-bold">{{ 'signup.popup.subititle.part4' | translate }} : </span>
+                      {{ 'signup.popup.subititle.part4_1' | translate }}
+                    </li>
+                    <li>
+                      🧠 <span class="has-text-weight-bold">{{ 'signup.popup.subititle.part5' | translate }} :</span>
+                      {{ 'signup.popup.subititle.part5_1' | translate }}
+                    </li>
+                  </ul>
+
+                </div>
+
+              </section>
+
+              <footer class="modal-card-foot is-flex is-justify-content-right">
+                <button class="button mr-1" (click)="closeModal()">{{ 'cancel' | translate }}</button>
+                <button class="button is-success ml-1" (click)="signup()">{{ 'signup.button.create' | translate
+                  }}</button>
+              </footer>
+            </div>
+            <button class="modal-close is-large" aria-label="close" (click)="closeModal()"></button>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+  }
+</section>
