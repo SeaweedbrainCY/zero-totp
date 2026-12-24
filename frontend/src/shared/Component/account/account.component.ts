@@ -286,7 +286,7 @@ export class AccountComponent implements OnInit {
           this.router.navigate(["/login/sessionKilled"], { relativeTo: this.route.root });
           break;
         default:
-          this.toast.error(error)
+          this.toast.error(typeof error === 'string' ? error : this.translate.instant("generic_errors.error"))
           this.deletionErrorMessage.set(this.translate.instant("account.delete.error.aborted"));
           break;
       }

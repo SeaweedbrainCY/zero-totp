@@ -292,15 +292,20 @@ export class UserService {
           }
         }, error: error => {
           if (error.status == 429) {
-            reject()
-            const ban_time = error.error.ban_time || "few";
+            const ban_time = error.error?.ban_time || "few";
             this.translate.get("login.errors.rate_limited", { time: String(ban_time) }).subscribe((translation) => {
               reject(translation)
             });
           } else {
-            this.translate.get("login.errors.no_connection").subscribe((translation) => {
-              reject(error)
-            });
+            // Surface the API's own error message (e.g. {"message": "Bad request"} on a 400) when available
+            const serverMessage = error.error?.message ?? error.error?.detail
+            if (serverMessage) {
+              reject(serverMessage)
+            } else {
+              this.translate.get("login.errors.no_connection").subscribe((translation) => {
+                reject(translation)
+              });
+            }
           }
         }
       });
