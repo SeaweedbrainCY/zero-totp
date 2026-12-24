@@ -324,7 +324,7 @@ export class UserService {
       const response = await firstValueFrom(this.http.post<{ id: number | undefined, isVerified: boolean, username: string | undefined, derivedKeySalt: string | undefined, role: string | undefined, isGoogleDriveSync: boolean | undefined, session_token: string | undefined, refresh_token: string | undefined }>(this.apiService.baseURL + "/api/v1/login", data, { withCredentials: true, observe: 'response' }))
         try {
           this.id.set(response.body!.id!);
-          this.email.set(this.email());
+          this.email.set(userEmail);
           this.isEmailVerified.set(response.body!.isVerified);
           if (!response.body!.isVerified) {
             const result:LoginResult = {
