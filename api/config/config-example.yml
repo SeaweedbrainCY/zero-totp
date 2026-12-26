@@ -1,20 +1,22 @@
-## 
+##
 ## This is an example configuration for Zero-TOTP.
 ##
 
 ## If a value is commented out, the default value will be used.
 
+## You can superseed any values with an environment variable by using ${ENV_VARIABLE_NAME}. Var must be defined. You can use it as a whole value or inside a value (e.g. "https://${ENV_VARIABLE_NAME}").
+## See docs for more info
 
 api:
     ## The internal port the API will listen on. Default is 8080.
     # port: 8080
 
-   
+
 
     ## Trusted proxy IP addresses.
     ## If the API is behind a reverse proxy, you must specify the IP addresses of the proxy.
     ## The API will trust the X-Forwarded-For header from these IP addresses.
-    ## MAKE SURE TO CONTROL AT 100% THIS HEADER TO AVOID ANY IP SPOOFING. 
+    ## MAKE SURE TO CONTROL AT 100% THIS HEADER TO AVOID ANY IP SPOOFING.
     ## Read this before anything else : https://esd.io/blog/flask-apps-heroku-real-ip-spoofing.html
     ## It can be IP or IP subnet
     #trusted_proxy:
@@ -43,7 +45,7 @@ api:
     ## BE CAREFULL WITHOUT THIS KEY SOME OF SAVED DATA WILL BE UNREADABLE
     ## DO NOT LOOSE THIS KEY
     ## DO NOT COMPROMISE THIS KEY
-    server_side_encryption_key: "unsafe_secret" 
+    server_side_encryption_key: "unsafe_secret"
 
 
     ## Token validity in seconds.
@@ -54,23 +56,23 @@ api:
 
     ## The refresh token is used to generate new access tokens.
     ## Recommended value is between 1 day (86400 seconds) and 7 days (604800 seconds).
-    ## Default: 1day 
-    # refresh_token_validity: 86400 
+    ## Default: 1day
+    # refresh_token_validity: 86400
 
-    ## Session validity in seconds 
+    ## Session validity in seconds
     ## The session validity is used to determine how long a user session is valid.
     ## Even if the user renews the access token using the refresh token, once the session validity is expired, the user will have to login again.
     ## Recommended value is between 24h (86400 seconds) and 30 days (2592000 seconds).
     ## Default: 7 days
-    # session_validity: 604800 
+    # session_validity: 604800
 
      ## Health check endpoint used to check if the API is running correctly.
     # health_check:
-        ## Node name check. This check is used to determine which api node is answering API calls. 
-        ## This is useful for load balancing. 
+        ## Node name check. This check is used to determine which api node is answering API calls.
+        ## This is useful for load balancing.
         ## The API will return the SHA256-HMAC(node_name, node_name_hmac_secret) in the response.
-        # node_check_enabled: false 
-        # node_name: "example" 
+        # node_check_enabled: false
+        # node_name: "example"
         # node_name_hmac_secret: "changeme"
 
 
@@ -89,7 +91,7 @@ environment:
   ## THIS VALUE IS AUTOMATICALLY GENERATED/UPDATED
   ## MODIFICATION OF THIS VALUE WILL CAUSE THE API TO FAIL OR NEVER START
     config_version: 1.0
-   ## Domain used by your app. 
+   ## Domain used by your app.
    ## This is used to enforce the security of the API.
    ## The API must be served over HTTPS.
    ## Only include the domain name, without the protocol or path.
@@ -106,10 +108,10 @@ database:
 
 features:
 
-    
+
     ## Email notifications configuration
     emails:
-        ## Optional 
+        ## Optional
         ## Require email validation for new users.
         ## If set to true, users will have to validate their email address before they can use the service.
         ## If set to false, users will be able to use the service without validating their email address.
@@ -126,7 +128,7 @@ features:
     ## Optional
     ## Configuration of the rate limiting protection
     #  rate_limiting:
-        
+
         ## Max consecutives failed login per IP in 1h
         ## Default : 10
         # login_attempts_limit_per_ip: 10
@@ -144,7 +146,7 @@ features:
         ## Email ban time per user in minutes
         ## Default : 60 min
         #  email_ban_time: 60
-    
+
 
     ## Optional
     ## Sentry configuration to centralize error tracking
@@ -159,14 +161,14 @@ features:
     ## Users can change their backup configuration in their settings
     ## The default configuration will be used if the user does not change it.
     #  default_backup_configuration:
-        ## The minimum number of backups to keep no matter their age. 
+        ## The minimum number of backups to keep no matter their age.
         # backup_minimum_count: 20
         ## The minimum age of backups to keep in days (older backups will be deleted if the number of backups is above the minimum count see above).
         #  max_age_in_days: 30
 
 
     ## Optional
-    ## Signup enabled 
+    ## Signup enabled
     ## If set to false, the API will not allow new users to sign up. Existing users will still be able to log in.
     ## Default: true
     # signup_enabled: true
@@ -198,6 +200,3 @@ features:
         ## This file must be in MMDB format.
         ## See https://dev.maxmind.com/geoip/geolite2-free-geolocation-data?lang=en for more information.
         #geoip_database_path: "path/to/GeoLite2-City.mmdb"
-
-
-
