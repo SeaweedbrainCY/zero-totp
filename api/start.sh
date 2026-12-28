@@ -19,7 +19,7 @@ fi
 
 alembic check > /tmp/alembic_check.log 2>&1
 if [ $? -eq 0 ]; then
-    cat /tmp/alembic_check.log > /api/logs/api.log
+    cat /tmp/alembic_check.log >> /api/logs/api.log
     echo "🎉  Your database is up to date."
 elif cat /tmp/alembic_check.log | grep "Target database is not up to date."; then
    echo "❌  Your database is not up to date. Follow Zero-TOTP's documentation to update it."
