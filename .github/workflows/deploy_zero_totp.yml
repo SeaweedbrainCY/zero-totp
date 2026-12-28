@@ -757,7 +757,8 @@ jobs:
 
 
   deploy-dev-env:
-    if: needs.setup.outputs.is_dev == 'true'
+    # This action is specific for the official Zero-TOTP deployment. Forks should not be bothered with it.
+    if: needs.setup.outputs.is_dev == 'true' && github.repository == 'seaweedbraincy/zero-totp'
     needs:
       [
         e2e-tests,
@@ -767,6 +768,16 @@ jobs:
       ]
     name: Deploy on development environment
     runs-on: ubuntu-latest
+    env:
+      DEV_REDEPLOY_TRIGGER_URL: ${{ secrets.DEV_REDEPLOY_TRIGGER_URL }}
+      DEV_REDEPLOY_TRIGGER_TOKEN: ${{ secrets.DEV_REDEPLOY_TRIGGER_TOKEN }}
+      DEV_REDEPLOY_BODY: ${{ secrets.DEV_REDEPLOY_BODY }}
     steps:
       - name: Dev env deployment
-        run: curl -f ${{ secrets.WEBHOOK_URL_DEV }}
+        run: |
+            curl --fail-with-body --silent --show-error \
+              --retry 3 --retry-all-errors --retry-delay 10 --max-time 30 \
+              -X POST "$DEV_REDEPLOY_TRIGGER_URL" \
+              -H "Content-Type: application/json" \
+              -H "X-Auth-Token: $DEV_REDEPLOY_TRIGGER_TOKEN" \
+              -d "$DEV_REDEPLOY_BODY"
