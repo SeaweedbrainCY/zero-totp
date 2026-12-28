@@ -1,6 +1,6 @@
 import os
 import logging
-import yaml 
+import yaml
 import Utils.env_requirements_check as env_requirements_check
 from CryptoClasses.serverRSAKeys import ServerRSAKeys
 from Crypto.Protocol.KDF import PBKDF2
@@ -8,12 +8,15 @@ from Crypto.Hash import SHA512
 import ipaddress
 import re
 
+
+
+
 class EnvironmentConfig:
     required_keys = ["type", "config_version", "domain"]
     def __init__(self, data) -> None:
         self.config_version = data["config_version"]
         LOGGING_FORMAT = '%(asctime)s %(levelname)-8s %(filename)s:%(lineno)d %(funcName)s %(message)s'
-        
+
         for key in self.required_keys:
             if key not in data:
                 logging.error(f"[FATAL] Load config fail. Was expecting the key environment.{key}")
@@ -57,7 +60,7 @@ class EnvironmentConfig:
             self.callback_URI = f"https://{data['domain']}/api/v1/google-drive/oauth/callback"
 
 
-        
+
 
 class APIConfig:
     required_keys = ["private_key_path", "public_key_path", "flask_secret_key", "server_side_encryption_key"]
@@ -67,7 +70,7 @@ class APIConfig:
             if key not in data:
                 logging.error(f"[FATAL] Load config fail. Was expecting the key api.{key}")
                 exit(1)
-        
+
         if "port" in data:
             try:
                 self.port = int(data["port"])
@@ -77,7 +80,7 @@ class APIConfig:
         else:
             logging.info("API will listen on port 8080")
             self.port = 8080
-                 
+
         self.private_key_path = data["private_key_path"]
         self.public_key_path = data["public_key_path"]
         self.flask_secret_key = data["flask_secret_key"]
@@ -107,7 +110,7 @@ class APIConfig:
             except Exception as e:
                 logging.error(f"[FATAL] Load config fail. api.session_token_validity is not valid. {e}")
                 exit(1)
-        
+
         self.refresh_token_validity = 86400
         if "refresh_token_validity" in data:
             try:
@@ -123,7 +126,7 @@ class APIConfig:
             except Exception as e:
                 logging.error(f"[FATAL] Load config fail. api.session_validity is not valid. {e}")
                 exit(1)
-        
+
         if "health_check" in data:
             if 'node_check_enabled':
                 self.node_check_enabled = data["health_check"]["node_check_enabled"]
@@ -138,7 +141,7 @@ class APIConfig:
             else:
                 logging.error(f"[FATAL] Load config fail. api.health_check require the key node_check_enabled to exist. {e}")
                 exit(1)
-        else: 
+        else:
             self.node_check_enabled = False
 
         self.version = "0.0.0"
@@ -155,8 +158,8 @@ class APIConfig:
             else:
                 logging.warning(f"VERSION file is not in the correct format. Using default build: 0000000")
 
-                
-        
+
+
 class DatabaseConfig:
     required_keys = ["database_uri"]
     def __init__(self, data):
@@ -211,7 +214,7 @@ class SentryConfig:
         self.dsn = data["dsn"]
 
 class BackupConfig:
-    # Default value 
+    # Default value
     backup_minimum_count = 20
     max_age_in_days = 30
 
@@ -244,7 +247,7 @@ class PrivacyPolicyConfig:
                 self.privacy_policy_mk_file_path[lang] = f"./config/assets/privacy_policy/privacy_policy_{lang}.md"
             else:
                 self.privacy_policy_mk_file_path[lang] = f"./assets/privacy_policy/privacy_policy_{lang}.md"
-        
+
 
 class GoogleDriveConfig:
     def __init__(self, data):
@@ -266,11 +269,12 @@ class IPGeolocationConfig:
             self.geoip_database_path = data["geoip_database_path"]
         else:
             logging.info("IP Geolocation is disabled.")
-            
+
 
 class FeaturesConfig:
+
     def __init__(self, data):
-                
+
         self.emails = EmailsConfig(data["emails"]) if "emails" in data else None
         self.rate_limiting = RateLimitingConfig(data["rate_limiting"] if "rate_limiting" in data else [])
         self.sentry = SentryConfig(data["sentry"]) if "sentry" in data else None
@@ -283,7 +287,28 @@ class FeaturesConfig:
 
 class Config:
     required_keys = ["api", "environment", "database", "features"]
-    def __init__(self, data):
+    env_var_superseed_pattern = re.compile(r"\$\{([A-Z_][A-Z0-9_]*)\}")
+
+
+    def superseed_env_variable(self, node):
+        """
+            Superseed yaml value by environment variable if the value is ${ENV_VAR_NAME}
+        """
+        if isinstance(node, dict):
+            return {k: self.superseed_env_variable(v) for k, v in node.items()}
+        if isinstance(node, list):
+            return [self.superseed_env_variable(v) for v in node]
+        if isinstance(node, str):
+            def replace(m):
+                var = m.group(1)
+                if var not in os.environ:
+                    raise KeyError(f"Required env var {var} is not set")
+                return os.environ[var]
+            return self.env_var_superseed_pattern.sub(replace, node)
+        return node
+
+    def __init__(self, raw_data):
+        data = self.superseed_env_variable(raw_data)
         for key in self.required_keys:
             if key not in data:
                 logging.error(f"[FATAL] Load config fail. Was expecting the key {key}")
@@ -301,7 +326,7 @@ try:
         try:
             raw_conf = yaml.safe_load(config_yml)
             conf = Config(raw_conf)
-        
+
         except yaml.YAMLError as exc:
             raise Exception(exc)
 except Exception as e :
@@ -309,4 +334,4 @@ except Exception as e :
     exit(1)
 
 
-env_requirements_check.test_conf(conf) 
+env_requirements_check.test_conf(conf)
