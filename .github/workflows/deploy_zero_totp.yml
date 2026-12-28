@@ -756,9 +756,9 @@ jobs:
         uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 #v5.0.1
 
 
-  deploy-dev-env:
-    # This action is specific for the official Zero-TOTP deployment. Forks should not be bothered with it.
-    if: needs.setup.outputs.is_dev == 'true' && github.repository == 'seaweedbraincy/zero-totp'
+  bump-helm-chart:
+    # This action is specific for the official Zero-TOTP Helm chart. Forks should not be bothered with it.
+    if: github.repository == 'seaweedbraincy/zero-totp'
     needs:
       [
         e2e-tests,
@@ -766,18 +766,26 @@ jobs:
         frontend-docker-security-scan,
         setup,
       ]
-    name: Deploy on development environment
+    name: Request Helm chart bump
     runs-on: ubuntu-latest
-    env:
-      DEV_REDEPLOY_TRIGGER_URL: ${{ secrets.DEV_REDEPLOY_TRIGGER_URL }}
-      DEV_REDEPLOY_TRIGGER_TOKEN: ${{ secrets.DEV_REDEPLOY_TRIGGER_TOKEN }}
-      DEV_REDEPLOY_BODY: ${{ secrets.DEV_REDEPLOY_BODY }}
+    environment: helm-chart
+    permissions: {}
     steps:
-      - name: Dev env deployment
+      - name: Generate Helm chart repository token
+        id: app-token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e #v3.5.0
+        with:
+          client-id: ${{ vars.HELM_APP_CLIENT_ID }}
+          private-key: ${{ secrets.HELM_APP_PRIVATE_KEY }}
+          owner: SeaweedbrainCY
+          repositories: zero-totp-helm-charts
+          permission-actions: write
+
+      - name: Trigger Helm chart release workflow
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
-            curl --fail-with-body --silent --show-error \
-              --retry 3 --retry-all-errors --retry-delay 10 --max-time 30 \
-              -X POST "$DEV_REDEPLOY_TRIGGER_URL" \
-              -H "Content-Type: application/json" \
-              -H "X-Auth-Token: $DEV_REDEPLOY_TRIGGER_TOKEN" \
-              -d "$DEV_REDEPLOY_BODY"
+          gh workflow run app-release.yml \
+            --repo SeaweedbrainCY/zero-totp-helm-charts \
+            --ref main \
+            -f app_version="${TAG#v}"
