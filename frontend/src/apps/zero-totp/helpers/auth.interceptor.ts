@@ -7,7 +7,7 @@ import { BehaviorSubject } from 'rxjs';
 import { Observable, throwError, filter } from 'rxjs';
 import { catchError, switchMap } from 'rxjs/operators';
 import { environment } from 'src/environments/environment';
-import { ApiService } from '../services/API/api.service';
+import { ApiService } from 'src/shared/Services/API/api.service';
 
 @Injectable()
 export class HttpRequestInterceptor implements HttpInterceptor {

@@ -6,10 +6,12 @@ describe('SignupComponent', () => {
   let component: SignupComponent;
   let fixture: ComponentFixture<SignupComponent>;
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-    imports: [SignupComponent]
-});
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [SignupComponent]
+    })
+    .compileComponents();
+
     fixture = TestBed.createComponent(SignupComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
