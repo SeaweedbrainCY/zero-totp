@@ -4,7 +4,7 @@
 
 ## If a value is commented out, the default value will be used.
 
-## You can superseed any values with an environment variable by using ${ENV_VARIABLE_NAME}. Var must be defined. You can use it as a whole value or inside a value (e.g. "https://${ENV_VARIABLE_NAME}").
+## You can superseed any values with an environment variable by using ${ENV_VARIABLE_NAME}. Var must be defined if the value is used (e.g. it can be undefined if the related feature is disabled). You can use it as a whole value or inside a value (e.g. "https://${ENV_VARIABLE_NAME}").
 ## See docs for more info
 
 api:
