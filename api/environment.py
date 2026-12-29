@@ -11,6 +11,44 @@ import re
 
 
 
+class EnvSuperseededDict(dict):
+    """
+        Superseed ${ENV_VAR_NAME} by the environment variable when a value is read, not when the config is loaded.
+        An undefined variable is therefore an error only if the value is actually used (e.g. not for a disabled feature).
+    """
+    env_var_superseed_pattern = re.compile(r"\$\{([A-Z_][A-Z0-9_]*)\}")
+
+    def __getitem__(self, key):
+        return self.superseed_env_variable(super().__getitem__(key))
+
+    def get(self, key, default=None):
+        return self[key] if key in self else default
+
+    def superseed_env_variable(self, node):
+        if isinstance(node, dict):
+            return EnvSuperseededDict(node)
+        if isinstance(node, list):
+            return [self.superseed_env_variable(v) for v in node]
+        if isinstance(node, str):
+            def replace(m):
+                var = m.group(1)
+                if var not in os.environ:
+                    raise KeyError(f"Required env var {var} is not set")
+                return os.environ[var]
+            return self.env_var_superseed_pattern.sub(replace, node)
+        return node
+
+
+def parse_boolean(value, key):
+    # Environment variables are always strings, and "false" would be truthy.
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, str) and value.strip().lower() in ("true", "false"):
+        return value.strip().lower() == "true"
+    logging.error(f"[FATAL] Load config fail. {key} is not a boolean. Was expecting true or false")
+    exit(1)
+
+
 class EnvironmentConfig:
     required_keys = ["type", "config_version", "domain"]
     def __init__(self, data) -> None:
@@ -84,6 +122,10 @@ class APIConfig:
         self.private_key_path = data["private_key_path"]
         self.public_key_path = data["public_key_path"]
         self.flask_secret_key = data["flask_secret_key"]
+        # Must be checked before the derivation: PBKDF2 turns an empty secret into a valid looking key.
+        if data["server_side_encryption_key"] == "":
+            logging.error("[FATAL] Load config fail. api.server_side_encryption_key is empty")
+            exit(1)
         try:
             if config_version >= 1.0:
                 self.server_side_encryption_key = PBKDF2(data["server_side_encryption_key"].encode("utf-8"), '4ATK7mA8aKgT6768' , count=2000000, dkLen=32, hmac_hash_module=SHA512)
@@ -129,7 +171,7 @@ class APIConfig:
 
         if "health_check" in data:
             if 'node_check_enabled':
-                self.node_check_enabled = data["health_check"]["node_check_enabled"]
+                self.node_check_enabled = parse_boolean(data["health_check"]["node_check_enabled"], "api.health_check.node_check_enabled")
                 if self.node_check_enabled:
                     required_node_health_check_keys = ["node_name", "node_name_hmac_secret"]
                     for key in required_node_health_check_keys:
@@ -177,7 +219,7 @@ class EmailsConfig:
     def __init__(self, data):
         if "require_email_validation" not in data:
             data["require_email_validation"] = False
-        if data["require_email_validation"] == False:
+        if not parse_boolean(data["require_email_validation"], "features.emails.require_email_validation"):
             logging.warning("require_email_validation is disabled. Users will not be asked to verify their email address. You can enable this option by setting the require_email_validation  variable to true at any moment.")
             self.require_email_validation = False
         else :
@@ -287,28 +329,9 @@ class FeaturesConfig:
 
 class Config:
     required_keys = ["api", "environment", "database", "features"]
-    env_var_superseed_pattern = re.compile(r"\$\{([A-Z_][A-Z0-9_]*)\}")
-
-
-    def superseed_env_variable(self, node):
-        """
-            Superseed yaml value by environment variable if the value is ${ENV_VAR_NAME}
-        """
-        if isinstance(node, dict):
-            return {k: self.superseed_env_variable(v) for k, v in node.items()}
-        if isinstance(node, list):
-            return [self.superseed_env_variable(v) for v in node]
-        if isinstance(node, str):
-            def replace(m):
-                var = m.group(1)
-                if var not in os.environ:
-                    raise KeyError(f"Required env var {var} is not set")
-                return os.environ[var]
-            return self.env_var_superseed_pattern.sub(replace, node)
-        return node
 
     def __init__(self, raw_data):
-        data = self.superseed_env_variable(raw_data)
+        data = EnvSuperseededDict(raw_data)
         for key in self.required_keys:
             if key not in data:
                 logging.error(f"[FATAL] Load config fail. Was expecting the key {key}")
