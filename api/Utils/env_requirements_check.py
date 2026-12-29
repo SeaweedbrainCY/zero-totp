@@ -38,6 +38,12 @@ def test_conf(conf) -> bool:
         if conf.api.session_token_validity != None:
             assert conf.api.refresh_token_validity > conf.api.session_token_validity, "api.refresh_token_validity must be greater than api.access_token"
 
+    if conf.api.node_check_enabled:
+        assert isinstance(conf.api.node_name, str), "api.health_check.node_name is not a string"
+        assert conf.api.node_name != "", "api.health_check.node_name is empty"
+        assert isinstance(conf.api.node_name_hmac_secret, str), "api.health_check.node_name_hmac_secret is not a string"
+        assert conf.api.node_name_hmac_secret != "", "api.health_check.node_name_hmac_secret is empty"
+
         
     ## Environment
     assert conf.environment.type in ["local", "development", "production"], f"environment.type is not valid. Was expecting local, development or production, got {conf.environment.type}"
